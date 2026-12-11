@@ -20,12 +20,21 @@ Bootstrap roles: see database.lisp bootstrap-base-roles.
 
 (defclass user (mito-auth:has-secure-password)
   ((name :col-type (:varchar 60)
-         :initarg :name
+         :initarg :name :initform ""
          :accessor user-name)
    (email :col-type (:varchar 255)
-          :initarg :email
+          :initarg :email :initform ""
           :accessor user-email))
   (:metaclass mito:dao-table-class))
+
+(defmethod print-object ((obj user) stream)
+  (print-unreadable-object (obj stream :type t :identity t)
+    (format stream "id: ~a, name: ~s, email: ~s"
+            (if (mito:object-id obj)
+                (mito:object-id obj)
+                "none")
+            (slot-value obj 'name) (slot-value obj 'email))))
+
 
 (defclass role ()
   ((name :col-type (:varchar 50)
