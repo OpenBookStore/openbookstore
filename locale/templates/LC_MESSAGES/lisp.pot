@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2022-12-29 23:06-0500\n"
+"POT-Creation-Date: 2023-10-12 19:11+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,15 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: src/i18n.lisp:45
+msgid "Please login to continue"
+msgstr ""
+
+#: src/models/models.lisp:881
+#, lisp-format
+msgid "No need to move this book from and to the same place (~a).~&"
+msgstr ""
 
 #: src/terminal/commands.lisp:199
 #, lisp-format
@@ -29,9 +38,4 @@ msgstr ""
 #: src/terminal/commands.lisp:363
 #, lisp-format
 msgid "~&No results, nothing to do.~&"
-msgstr ""
-
-#: src/models/models.lisp:873
-#, lisp-format
-msgid "No need to move this book from and to the same place (~a).~&"
 msgstr ""

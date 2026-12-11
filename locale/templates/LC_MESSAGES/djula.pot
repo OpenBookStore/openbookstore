@@ -18,7 +18,62 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "Pour modifier le texte, cliquez dessus. Pour mettre en forme, sélectionnez du texte et utilisez la barre d'outils qui apparaît. N'écrivez pas de code HTML directement."
+msgstr ""
+
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "Add"
+msgstr ""
+
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "Quantity"
+msgstr ""
+
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "Place"
+msgstr ""
+
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "Shelf"
+msgstr ""
+
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "In stock"
+msgstr ""
+
+#: src/web/templates/card-page.html
+#, lisp-format
+msgid "Edit"
+msgstr ""
+
+#: src/web/templates/login.html
+#, lisp-format
+msgid "Login"
+msgstr ""
+
+#: src/web/templates/login.html
+#, lisp-format
+msgid "Password"
+msgstr ""
+
+#: src/web/templates/login.html
+#, lisp-format
+msgid "Email"
+msgstr ""
+
 #: src/web/templates/login.html
 #, lisp-format
 msgid "Please login to continue"
-msgstr "" 
+msgstr ""
+
+#: src/web/templates/login.html
+#, lisp-format
+msgid "Welcome to OpenBookStore"
+msgstr ""
