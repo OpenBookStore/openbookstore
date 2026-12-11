@@ -1,4 +1,6 @@
-image: clfoundation/sbcl
+
+# Building on bookworm (Debian 12) to have an older glibc, here 2.36.
+image: clfoundation/sbcl:2.5.10-bookworm
 
 # uncomment to run the jobs in parallel.
 # stages:
