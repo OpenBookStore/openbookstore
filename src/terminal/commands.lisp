@@ -47,9 +47,8 @@ To define its completion arguments, use `replic.completion:add-completion'."))
 
 (in-package :bookshops.commands)
 
-(defvar *page-size* 15
+(defparameter *page-size* 20
   "Maximum number of lines to show when printing results.")
-(setf *page-size* 15)
 
 (defvar *current-page* 1
   "Current page of the stock pager.")
@@ -194,7 +193,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
    and it prints respecting the list page by page."
   (setf *last-results* seq)
   (setf *last-page* (sublist seq
-                             (* (- page 1) *page-size*)
+                             (* (1- page) *page-size*)
                              (*  page *page-size*)))
   (format t (_ "Results: ~a. Page: ~a/~a~&")
           (length seq)
@@ -205,10 +204,15 @@ By default, add to the stock. If an optional list name is given, add it to the l
           *last-page*))
 
 (defun stock (&optional title-kw &rest rest)
-  "Show our stock (books in DB). With an argument, search books by title or author."
+  "Show our stock (books in DB). With an argument, search books by title or author.
+
+  To see the next (or previous) pages of results, use the `next' (or `previous') command.
+
+  This command re-inits the pagination to the 1st page."
   (let* ((query (if title-kw (str:join "%" (cons title-kw rest))))
          (results (models:find-book :query query)))
     (setf *last-search* query)
+    (setf *current-page* 1)
     (print-page results *current-page*)))
 
 (defun details (pk/title)
