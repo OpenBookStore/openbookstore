@@ -68,6 +68,3 @@
 
       (t (setf (hunchentoot:return-code*) hunchentoot:+http-forbidden+)
          (render-template* +permission-denied.html+ nil)))))
-
-;;; TODO introduce a render-template macro that will provide the current-user
-;;; argument already for convenience

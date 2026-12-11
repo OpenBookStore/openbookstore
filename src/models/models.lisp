@@ -211,7 +211,7 @@ searches. This method was thought the most portable.
   (setf (slot-value book 'price) price))
 
 (defmethod print-object ((book book) stream)
-  (print-unreadable-object (book stream :type t)
+  (print-unreadable-object (book stream :type t :identity t)
     (with-accessors ((id mito:object-id) (title title) (shelf shelf))
         book
       (format stream "~a - ~a. SHELF: ~a" id title (name shelf)))))
@@ -276,7 +276,7 @@ searches. This method was thought the most portable.
     Specifies the quantity in the given place."))
 
 (defmethod print-object ((pc place-copies) stream)
-  (print-unreadable-object (pc stream :type t)
+  (print-unreadable-object (pc stream :type t :identity t)
     (with-slots (quantity) pc
       (format stream "book \"~a\" in \"~a\", x~a"
               (str:shorten 20 (title pc))
@@ -339,7 +339,7 @@ searches. This method was thought the most portable.
     (mito:find-dao 'place key val)))
 
 (defmethod print-object ((place place) stream)
-  (print-unreadable-object (place stream :type t)
+  (print-unreadable-object (place stream :type t :identity t)
     (format stream "~a" (name place))))
 
 (defparameter *print-details* nil
@@ -574,7 +574,7 @@ searches. This method was thought the most portable.
 
 (defun update-book-with (book fields)
   "Update this book instance with new data.
-  In addition, update related fields implicetily, such as the title-ascii.
+  In addition, update related fields implicitly, such as the title-ascii.
 
   Do NOT save the object in DB yet.
 
@@ -833,7 +833,7 @@ to join them with another filter (shelf)."
 ;;   (:metaclass dao-table-class))
 
 ;; (defmethod print-object ((author author) stream)
-;;   (print-unreadable-object (author stream :type t)
+;;   (print-unreadable-object (author stream :type t :identity t)
 ;;     (format stream "~a" (slot-value author 'name))))
 
 ;;
