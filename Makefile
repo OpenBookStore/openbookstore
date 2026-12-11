@@ -21,7 +21,7 @@ all: test
 run:
 	rlwrap $(LISP) --load run.lisp
 
-build: ${MO_FILES}
+build:
 	# quickload cl+ssl: required to load the .asd, for Deploy.
 	# Don't reload templates and use a memory store.
 	#
@@ -34,6 +34,8 @@ build: ${MO_FILES}
 		--eval '(push :djula-binary *features*)' \
 		--eval '(ql:quickload :openbookstore)' \
 		--eval '(asdf:make :openbookstore)'
+
+build-with-gettext: ${MO_FILES} build
 
 build-package:
 	# This must use a custom-built SBCL with a special parameter,
