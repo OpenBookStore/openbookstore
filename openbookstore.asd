@@ -32,7 +32,6 @@
                :unix-opts
                :replic
                :cl-ansi-text
-               :parse-number
 
                ;; utils
                :alexandria
@@ -42,7 +41,6 @@
                :local-time
                :local-time-duration
                :cl-ppcre
-               :parse-float
                :serapeum
                :log4cl
                :trivial-backtrace

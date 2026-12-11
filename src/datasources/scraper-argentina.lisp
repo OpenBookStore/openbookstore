@@ -1,7 +1,6 @@
 (uiop:define-package bookshops.datasources.scraper-argentina
   (:use :cl
         :cl-ansi-text
-        :parse-float
         :log4cl)
   (:export :books
            :get-scraper)
@@ -126,7 +125,7 @@ Call the BOOKS function with this scraper object:
              (ppcre:scan-to-strings "\\d+.?\\d+,?\\d*" s)))
     (handler-case
         ;; The regexp we use in the french scraper is NOT enough for this one,
-        ;; the prices represented as 1.500,00 can NOT be parsed with the parse-float library.
+        ;; the prices represented as "1.500,00" can NOT be parsed with serapeum:parse-float.
         (parse-amount (extract-price s))
       (error (c)
         (log:warn "Could not parse price in ~S: ~a" s c)))))

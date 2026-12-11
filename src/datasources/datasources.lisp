@@ -2,7 +2,6 @@
 (uiop:define-package bookshops.datasources.main
   (:use :cl
         :cl-ansi-text
-        :parse-float
         :log4cl)
   (:export :search-books)
   (:documentation "Search for books by ISBN or keywords on the given datasource (French scraper, Argitinian scraper…)."))

@@ -1,6 +1,5 @@
 (defpackage :bookshops.utils
   (:use :cl
-        :parse-float
         :bookshops.parameters)
   (:export #:isbn-p
            #:asciify
@@ -41,8 +40,8 @@
   (check-type s string)
   (ignore-errors
     ;; the regexp should be enough, given we parse a known html beforehand.
-    (parse-float (ppcre:scan-to-strings "-?\\d+.?\\d*" s)
-                 :type 'double-float)))
+    (serapeum:parse-float (ppcre:scan-to-strings "-?\\d+.?\\d*" s)
+                          :type 'double-float)))
 
 ;; XXX: copied from scraper-fr
 (defun ensure-integer (number)
@@ -71,7 +70,7 @@
   If it is a string, parse it for a double float."
   (when param
     (typecase param
-      (string (or (ignore-errors (parse-float:parse-float param :type 'double-float))
+      (string (or (ignore-errors (serapeum:parse-float param :type 'double-float))
                   0.0d0))
       (integer (coerce param 'double-float))
       (float param)

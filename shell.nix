@@ -34,8 +34,6 @@ let
       p.lquery
       p.mito
       p.mito-auth
-      p.parse-float
-      p.parse-number
       p.plump
       p.replic
       p.serapeum

@@ -1,7 +1,6 @@
 (defpackage bookshops.datasources.scraper-fr
   (:use :cl
         :cl-ansi-text
-        :parse-float
         :log4cl)
   (:export :books)
   (:documentation "Search for books by ISBN or keywords on a french website. Return a list of hash-tables. Don't create Book objects from openbookstore.models here."))
@@ -60,12 +59,12 @@
   (ignore-errors
     ;; The regexp should be enough for this scraper, we parse a known HTML.
     ;; It will need to be adapted for other scrapers.
-    ;; parse-float has :junk-allowed t, but a regexp is a bit more solid.
+    ;; sera:parse-float has :junk-allowed t, but a regexp is a bit more solid.
     ;; Example:
-    ;; (parse-float:parse-float "price 9.90 euros" :junk-allowed t)
+    ;; (serapeum:parse-float "price 9.90 euros" :junk-allowed t)
     ;; => NIL
-    (parse-float (ppcre:scan-to-strings "-?\\d+.?\\d*" s)
-                 :type 'double-float)))
+    (serapeum:parse-float (ppcre:scan-to-strings "-?\\d+.?\\d*" s)
+                          :type 'double-float)))
 #+(or)
 (progn
   (assert (= 9.90d0 (extract-float "9.90 €")))

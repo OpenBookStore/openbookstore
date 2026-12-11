@@ -8,10 +8,8 @@
   (:import-from :access
                 :access)
 
-  (:import-from :parse-number
-                :parse-number)
-
   (:import-from :serapeum
+                :parse-number
                 :dict)
 
   (:import-from :bookshops.i18n
@@ -82,7 +80,6 @@
 (uiop:define-package openbookstore
   (:use :cl
         :cl-ansi-text
-        :parse-float
         :log4cl
         ;;
         :bookshops.utils)
@@ -131,7 +128,7 @@
   (:import-from :serapeum
                 :dict)
 
-  (:import-from :parse-number
+  (:import-from :serapeum
                 :parse-number)
 
   (:local-nicknames (#:dilicom #:bookshops.datasources.dilicom)

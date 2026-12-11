@@ -1,7 +1,6 @@
 (defpackage bookshops.datasources.base-scraper
   (:use :cl
         :cl-ansi-text
-        :parse-float
         :log4cl)
   (:import-from :serapeum
                 :dict)
