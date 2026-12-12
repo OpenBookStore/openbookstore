@@ -68,18 +68,19 @@
     :accessor sold-price
     :initarg :sold-price
     :initform nil
-    :col-type (or :float :null))
+    :col-type (or :integer :null))
 
    (current-price
     :accessor current-price
     :initarg :current-price
     :initform nil
-    :col-type (or :float :null)
+    :col-type (or :integer :null)
     :documentation "Book list price at time of sale")
    )
 
   (:metaclass mito:dao-table-class)
-  (:documentation "A many-to-many connection table representing books sold. Card field is a link to the book that was sold. Sell field is a link to the transaction in which it was sold."))
+  (:documentation "A one-to-many connection table representing books sold. Card field is a link to the book that was sold. Sell field is a link to the transaction in which it was sold."))
+
 ;; currently an output taking too many lines:
 ;; (defclass-std:define-print-object/std sold-cards)
 
