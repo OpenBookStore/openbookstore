@@ -10,7 +10,7 @@
 (uiop:format! t "~&------- UIOP version: ~a~&" uiop:*uiop-version*)
 
 (asdf:defsystem "openbookstore"
-  :version "0.2"
+  :version "0.3"
   :author "vindarel"
   :license "GPL3"
   :description "Free software for bookshops."

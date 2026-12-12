@@ -99,12 +99,12 @@ To run the web application:
 - run it **from the binary**. Either download it from GitLab as seen above either build it (`make build`), then run it (the binary is created in a `bin/` directory):
 
 ```
-./bin/bookshops -w [--port 4242] [--verbose]
+./bin/openbookstore -w [--port 4242] [--verbose]
 ```
 
 To create a user with admin rights, run:
 
-    /bookshops --manage createsuperuser
+    /openbookstore --manage createsuperuser
 
 and follow the prompt.
 
@@ -125,7 +125,7 @@ Quit with `C-d`.
 ```
 
 - initialize the database if not already done, see above.
-- to create a superuser from the Lisp REPL, use `(bookshops.manager::add-superuser)`.
+- to create a superuser from the Lisp REPL, use `(openbookstore.manager::add-superuser)`.
 
 ![](web.png)
 
@@ -135,7 +135,7 @@ We can run OpenBookStore without a graphical interface.
 
 We can use it to search for books data on internet sources:
 
-    $ ./bookshops search terms
+    $ ./openbookstore search terms
 
 see `--help` for the available options.
 
@@ -146,8 +146,8 @@ We can use OpenBookStore with a simple readline-based terminal interface.
 Get a readline interactive prompt with the `-i` flag:
 
 ```
-$ ./bookshops -i
-bookshops >
+$ ./openbookstore -i
+openbookstore >
 ```
 
 See the available commands with `help`, the documentation of a given command with `help <cmd>` (see `help help`, use TAB-completion).
@@ -165,17 +165,17 @@ To search for books on the internet sources, use `search`:
 
 We can start OpenBookStore from a Common Lisp REPL, from our preferred editor, and modify it on-the-fly. The editor can be Emacs with Slime, Atom with SLIMA, Vim with Slimv, VSCode with Alive etc.
 
-Load the system definition, `bookshops.asd`, with C-c C-k in Slime,
+Load the system definition, `openbookstore.asd`, with C-c C-k in Slime,
 
-Load the dependencies: `(ql:quickload "bookshops")`,
+Load the dependencies: `(ql:quickload "openbookstore")`,
 
 Create the DB: `(openbookstore.models::initialize-database)`
 
 Create a superuser: `(openbookstore.models::create-superuser name email password)`
 
-Connect to the DB: `(bookshops:init)`
+Connect to the DB: `(openbookstore:init)`
 
-then explore commands in `bookshops.commands`.
+then explore commands in `openbookstore.commands`.
 
 You might need to enable terminal colors with `M-x slime-repl-ansi-on` ([see here](https://github.com/enriquefernandez/slime-repl-ansi-color)).
 
@@ -332,7 +332,7 @@ What remains to be done:
 *Note: we don't encourage the use of multiple places, it only renders your stock management more difficult*
 
 When you start the program, you are in the "default place". See that
-the command prompt displays `(default place) bookshops > `: it shows the
+the command prompt displays `(default place) openbookstore > `: it shows the
 current place you are in.
 
 This current place plays the role of the *origin place* for the mentioned commands below.
@@ -356,7 +356,7 @@ See the list of places:
 
 ## Lending books to contacts
 
-In the **web UI**, the dashboard shows which loans are outdated (their due date was due before today).
+In the **web UI**, the dashboard shows which loans are outdated (their due date was due before today) (menu "Database" -> "outdated loans").
 
 In the **terminal app**, lend a book to someone like so:
 
@@ -477,7 +477,7 @@ To test DB operations, use our macro `with-empty-db`.
 
 ```lisp
 (use-package :openbookstore.models)
-(use-package :bookshops-test.utils)
+(use-package :openbookstore-test.utils)
 
 (with-empty-db
    (let* ((bk (make-book :title "inside-test")))
@@ -500,7 +500,7 @@ To test DB operations, use our macro `with-empty-db`.
 
 ## Troubleshooting
 
-- `DB is locked`: close and re-open: `(mito:disconnect-toplevel)` and `(bookshops.model:connect)`. => [fixed upstream](https://github.com/fukamachi/mito/pull/28#issuecomment-377450798) ?
+- `DB is locked`: close and re-open: `(mito:disconnect-toplevel)` and `(openbookstore.model:connect)`. => [fixed upstream](https://github.com/fukamachi/mito/pull/28#issuecomment-377450798) ?
 
 ## Translations
 
