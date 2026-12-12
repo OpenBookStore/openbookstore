@@ -40,11 +40,27 @@ Slime reminders:
 
 ;;; Djula filters.
 (djula:def-filter :price (val)
-  "Price is an integer, divide by 100 to get its value.
+  "Book prices are integers, divide by 100.
   Return as a string, number printed with 2 decimals."
-  (if (str:non-blank-string-p val)
-      (format nil "~,2F" (/ val 100))
-      ""))
+  (cond
+    ((numberp val)
+     (format nil "~,2F" (/ val 100)))
+    ((str:non-blank-string-p val)
+     ;; defensive for old values?
+     val)
+    (t
+      "")))
+
+(djula:def-filter :roundprice (val)
+  "All prices and sold prices should be integers not floats.
+  In the meantime…"
+  (cond
+    ((floatp val)
+     (format nil "~,2F"
+             (/ (round (* val 100))
+                100.0)))
+    (t
+     val)))
 
 (defun card-url (card)
   "Create a full URL to uniquely identify this card."
@@ -648,8 +664,11 @@ Slime reminders:
   (let* ((today (local-time:today))
          ;; OK, so this works but is fragile.
          (slugdate (str:split "-" yearmonth))
-         (year (parse-integer (first slugdate)))
-         (month (parse-integer (second slugdate)))
+         (year (or (ignore-errors (parse-integer (first slugdate)))
+                   ;; TODO: default year and month
+                   2024))
+         (month (or (ignore-errors (parse-integer (second slugdate)))
+                    1))
          (min-date (local-time:encode-timestamp 0 0 0 0 1 ;; first day of month.
                                                 month
                                                 year))
@@ -661,15 +680,61 @@ Slime reminders:
                                                 year))
          ;; We could have a search function that accepts strings for dates
          ;; (easier for testing).
-         (data (models::group-sells-and-soldcards :order :desc
-                                                  :min-date min-date
-                                                  :max-date max-date)))
+         (sells (models::find-sell :order :desc :limit 9999999 :min-date min-date :max-date max-date))
+         (data (models::group-sells-and-soldcards sells)))
+
     (render-template* +history.html+ nil
                       :route "/history"
                       :title (format nil "History ~a - OpenBookstore" yearmonth)
+                      :date-title (local-time:format-timestring nil min-date :format '(:short-month ", " :year))
                       :min-date min-date
                       :max-date max-date
                       :today today
+                      :total-revenue (models::total-revenue sells)
+                      :data data)))
+
+(defroute route-history-day ("/history/day/:yearmonthday" :decorators ((@check-roles history-route))
+                                                           :method :get)
+    () ;; args
+  (let* ((today (local-time:today))
+         ;; OK, so this works but is fragile.
+         (slugdate (str:split "-" yearmonthday))
+         (year (or (ignore-errors (parse-integer (first slugdate)))
+                   ;; TODO: default year and month
+                   2024))
+         (month (or (ignore-errors (parse-integer (second slugdate)))
+                    1))
+         (day (or (ignore-errors (parse-integer (third slugdate)))
+                    1))
+         (min-date (local-time:encode-timestamp 0 0 0 0 day
+                                                month
+                                                year))
+         ;; (min-date (utils::x-days-ago 30))
+         ;; (max-date (local-time:today))
+         (max-date (local-time:encode-timestamp 0 0
+                                                59 ;; minute
+                                                23 ;; hour
+                                                day
+                                                month
+                                                year))
+         ;; We could have a search function that accepts strings for dates
+         ;; (easier for testing).
+         (sells (models::find-sell :order :desc :limit 9999999 :min-date min-date :max-date max-date))
+         (data (models::group-sells-and-soldcards sells))
+
+         (total-revenue (models::total-revenue sells)))
+
+
+
+    (render-template* +history.html+ nil
+                      :route "/history"
+                      :title (format nil "History ~a - OpenBookstore" yearmonthday)
+                      :date-title yearmonthday
+                      ;; :date-title (local-time:format-timestring nil min-date :format (:short-month ", " :year))
+                      :min-date min-date
+                      :max-date max-date
+                      :today today
+                      :total-revenue total-revenue
                       :data data)))
 
 (openbookstore.models:define-role-access loans-route :view :editor)

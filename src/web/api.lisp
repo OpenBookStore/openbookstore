@@ -50,8 +50,8 @@
                     :card "bad query")))))
 
 (models:define-role-access route-api-card-update :view :editor)
-(defroute route-api-card-update ("/api/card/update" :method :POST
-                                                    :decorators ((easy-routes:@json)))
+(defroute api-card-update ("/api/card/update" :method :POST
+                                              :decorators ((easy-routes:@json)))
     ((card-id :real-name "cardId" :parameter-type 'integer)
      (shelf-id :real-name "shelfId" :parameter-type 'integer))
   "Update a Card.

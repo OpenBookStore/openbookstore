@@ -71,7 +71,8 @@
    :erase-metaclass-from
            :make-sale
    :list-of-books
-   :list-of-search-results)
+   :list-of-search-results
+   :find-sell)
   (:local-nicknames
    (#:parameters #:bookshops.parameters)
    (#:utils #:bookshops.utils)

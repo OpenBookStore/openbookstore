@@ -80,6 +80,8 @@
 
   (:metaclass mito:dao-table-class)
   (:documentation "A many-to-many connection table representing books sold. Card field is a link to the book that was sold. Sell field is a link to the transaction in which it was sold."))
+;; currently an output taking too many lines:
+;; (defclass-std:define-print-object/std sold-cards)
 
 (defmethod print-object ((obj sold-cards) stream)
   (print-unreadable-object (obj stream :type t)
@@ -198,10 +200,12 @@
                    (sxql:order-by `(,order :created_at))
                    (sxql:limit limit)))
 
-(defun group-sells-and-soldcards (&key (order :asc) (limit 400) min-date max-date)
+(defun group-sells-and-soldcards (sells)
   "Find soldcard objects between MIN-DATE and MAX-DATE (both including).
   The goal is to show sells in the history: one line per sold card, but they should be grouped by sells.
   We want to show the sell ID only once.
+
+  SELLS is the result of FIND-SELL.
 
   Return a list of dict with:
   - sell-id
@@ -211,7 +215,7 @@
   - first-sell-item: used for display. We want to show the sell ID and date only for the first soldcard of this sell.
   - item-group: T or NIL, used for display (different colors for each sell)."
   ;; NOTE: we don't have a backlink from a SELL to its SOLD-CARDS ?
-  (let ((sells (find-sell :order order :limit limit :min-date min-date :max-date max-date)))
+  (let ()
     (alexandria:flatten
      (loop for sell in sells
         for sell-id = (mito:object-id sell)
@@ -227,3 +231,15 @@
 
 #+(or)
 (group-sells-and-soldcards :min-date (utils:yesterday) :max-date (local-time:today))
+
+(defun total-revenue (sells)
+  "Total revenue by public price of a list of sells.
+
+   Each sell contains one or many soldcards, with a quantity and a sold-price.
+
+  We should not count products bought with coupons. That's to be done."
+  (loop for sell in sells
+        for sell-id = (mito:object-id sell)
+        sum (loop for soldcard in (find-soldcards :sell-id sell-id)
+                  sum (* (quantity soldcard)
+                         (sold-price soldcard)))))

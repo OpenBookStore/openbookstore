@@ -8,10 +8,10 @@
 
 <!-- Everything remains to be done:
 
-   - view history of a month
-   - view history of a day
-   - choose a day or month
-   - show total revenue
+   - view history of a month: OK (we list all sells, should be a summary)
+   - view history of a day: OK (using the same template)
+   - widget to choose a day or month
+   - show total revenue: OK
    - undo a sell (not just a soldcard)
    - show payments
    - export results in CSV
@@ -22,12 +22,24 @@
 <div id="history-page">
 
   <h3 class="is-size-3">
-    History &bull; {{ min-date | date:(:short-month ", " :year) }}
+    History &bull; {{ date-title }}
     <!-- there's long-month, but not translated. -->
   </h3>
 
   <!-- Here: add previous and next month buttons etc -->
   <!-- <a href=""> {{ min-date | date:(:short-month ", " :year) }} </a> -->
+
+  <!-- Total revenue -->
+  <table class="table">
+    <thead>
+        <th> Total </th>
+    </thead>
+    <tbody>
+        <tr>
+            <td> {{ total-revenue | roundprice }} </td>
+        </tr>
+    </tbody>
+  </table>
 
   <table class="table">
     <thead>
@@ -58,7 +70,10 @@
 
     <td>
       {% if sell/soldcard.first-sell-item %}
-      {{ sell/soldcard.created-at | date:(:year "/" (:month 2) "/" (:day 2) " " (:hour 2) ":" (:min 2)) }}
+        <a href='/history/day/{{ sell/soldcard.created-at | date:(:year "-" (:month 2) "-" (:day 2)) }}'>
+            {{ sell/soldcard.created-at | date:(:year "/" (:month 2) "/" (:day 2)) }}
+        </a>
+        {{ sell/soldcard.created-at | date:((:hour 2) ":" (:min 2)) }}
       {% endif %}
     </td>
 
@@ -71,7 +86,8 @@
     </td>
 
     <td>
-      {{ sell/soldcard.soldcard.sold-price | price }}€
+        <!-- {{ sell/soldcard.soldcard.sold-price | price }}€ -->
+      {{ sell/soldcard.soldcard.sold-price | roundprice }}€
     </td>
 
     <td>

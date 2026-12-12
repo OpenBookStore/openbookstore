@@ -320,9 +320,11 @@ You can find all your sell transactions in the History.
 
 ![](history.png)
 
+See all the sells of a month, click a day to see the sells of that day, see the total revenue.
+
 What remains to be done:
 
-- see the history by month, by day, simple stats…
+- navigation, more stats (revenue by payment method), etc.
 
 
 ## Places
