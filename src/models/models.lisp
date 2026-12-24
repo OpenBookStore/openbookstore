@@ -25,7 +25,15 @@ searches. This method was thought the most portable.
 |#
 
 
+(setf str:*ellipsis* "(…)")
+
 (defparameter *db-name* nil)
+
+(defparameter *db* nil
+  "DB connection object, returned by (connect).")
+
+(defvar *current-place* nil
+  "The current place we manipulate the books from.")
 
 (defun db-name ()
   "Get our DB full path name.
@@ -41,13 +49,6 @@ searches. This method was thought the most portable.
       ;; Get it at the project root.
       (asdf:system-relative-pathname :openbookstore "db.db")))
 
-(defparameter *db* nil
-  "DB connection object, returned by (connect).")
-
-(defvar *current-place* nil
-  "The current place we manipulate the books from.")
-
-(setf str:*ellipsis* "(…)")
 ;;
 ;; DB tables definition.
 ;;
@@ -619,7 +620,8 @@ searches. This method was thought the most portable.
 "
   (if (str:non-blank-string-p query)
       (loop for word in (str:words query)
-         :collect `(:or (:like :title-ascii ,(str:concat "%" word "%"))
+         :collect `(:or (:like :title ,(str:concat "%" word "%"))
+                        (:like :title-ascii ,(str:concat "%" word "%"))
                         (:like :authors-ascii ,(str:concat "%" word "%"))))
       '()))
 

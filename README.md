@@ -37,7 +37,7 @@ Command line interface and web UI to search for books, add them to your stock, s
     - [Run at startup with Systemd](#run-at-startup-with-systemd)
 - [Usage](#usage)
     - [Bibliographic search, adding books to your stock](#bibliographic-search-adding-books-to-your-stock)
-    - [What's in a book?](#whats-in-a-book)
+    - [Import books from a CSV file.](#import-books-from-a-csv-file)
     - [Seeing your stock](#seeing-your-stock)
     - [Selling books, history](#selling-books-history)
     - [History (of sells)](#history-of-sells)
@@ -277,7 +277,7 @@ A book has these fields:
 - author(s)
 - EAN13
 - public price
-- quantity in stock
+- quantity in stock (false as of 2026-12-24, the quantity is in a Place)
 - shelf
 - your review, that you can edit on the book's page with a WYSIWYG editor.
 
