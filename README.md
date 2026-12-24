@@ -219,6 +219,8 @@ Below is an overview of the available features in the web app and in the termina
 
 In the web app, go to the "Search" menu on the left.
 
+> warn: the current sources are web scrapers and are broken. Wait until we implement a connector to ISBNdb.com. You can also import CSV files.
+
 You can search anything by keywords or by ISBN (you can scan a book in
 every search input of OpenBookStore). The search will return the
 required bibliographic data (title, author(s), publisher, ISBN…) as
@@ -255,6 +257,17 @@ mandatory field (showed like in web forms with a red asterisk).
 See also
 
 - `delete <i>`
+
+## Import books from a CSV file.
+
+From the web UI, see the dropdown button Database -> Import.
+
+> This feature is a work in progress.
+
+Choose a file to import. These columns must be present: `title`, `price`. `isbn` is optional.
+
+> The `quantity` isn't imported yet as of 2026-12-24.
+
 
 ## What's in a book?
 

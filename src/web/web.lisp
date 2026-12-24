@@ -203,6 +203,7 @@ Slime reminders:
 
 (defparameter +sell.html+ (djula:compile-template* "sell.html"))
 (defparameter +history.html+ (djula:compile-template* "history.html"))
+(defparameter +import.html+ (djula:compile-template* "import.html"))
 (defparameter +loans.html+ (djula:compile-template* "loans.html"))
 
 (defparameter +404.html+ (djula:compile-template* "404.html"))
@@ -737,7 +738,6 @@ Slime reminders:
                       :total-revenue total-revenue
                       :data data)))
 
-(openbookstore.models:define-role-access loans-route :view :editor)
 (defroute loans-route ("/stock/loans" :decorators ((@check-roles history-route))
                                       :method :get)
     (outdated)  ;; args
@@ -749,6 +749,42 @@ Slime reminders:
                                (models::outdated-loans)
                                (models::find-loans))
                     :filter-outdated-p outdated))
+
+;; Import
+
+(defroute import-route ("/stock/import" :decorators ((@check-roles history-route))
+                                        :method :get)
+    ()  ;; args
+  (render-template* +import.html+ nil
+                    :route "/stock/import"
+                    :title "Import books - OpenBookstore"
+                    ))
+
+(defroute import-route/POST ("/stock/import" :decorators ((@check-roles history-route))
+                                             :method :POST)
+    (filename)  ;; args
+  ;;  =>
+  ;; (#P"/tmp/hunchentoot/hunchentoot-3"
+  ;; "icisontleslions stock-20260114.csv"
+  ;; "text/csv")
+  (log:info filename)
+  (let ((tmpfile (first filename))
+        (status t)
+        (messages nil))
+
+    (when tmpfile
+      (log:info "Let's import…")
+      (multiple-value-bind (res msgs)
+          (dataimport::import-csv tmpfile)
+        (setf status res
+              messages msgs)))
+
+    (render-template* +import.html+ nil
+                    :route "/stock/import"
+                    :title "Import books - OpenBookstore"
+                    :status status
+                    :messages messages
+                    )))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Start-up functions.

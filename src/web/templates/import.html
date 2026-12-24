@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ title }}
+{% endblock %}
+
+{% block content %}
+
+<div id="import-page">
+
+    <h3 class="title is-3">
+        Import
+    </h3>
+
+    {% if messages %}
+
+    {% if status %}
+    <article class="message is-success">
+        {% else %}
+    <article class="message is-info">
+    {% endif %}
+        <div class="message-header">
+            <p> {{ messages | first }} </p>
+            <button class="delete" aria-label="delete"></button>
+        </div>
+        <div class="message-body">
+            {{ messages | slice: (1 . nil) | join: " " }}
+        </div>
+    </article>
+    {% endif %}
+
+    <div>
+
+        Import a CSV file.
+
+        <br>
+
+        It must contain the columns <code>title</code>, <code>price</code>, <code>quantity</code>, and optionally <code>isbn</code>.
+
+        <br>
+
+    </div>
+
+    <form action="/stock/import"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <div id="file-js-example" class="file is-normal has-name">
+            <label class="file-label">
+                <input class="file-input"
+                       type="file"
+                       accept=".csv"
+                       name="filename" />
+                <span class="file-cta">
+                    <span class="file-icon">
+                        <i class="fas fa-upload"></i>
+                    </span>
+                    <span class="file-label"> CSV file… </span>
+                </span>
+                <span class="file-name"> No file selected. </span>
+            </label>
+        </div>
+
+        <br>
+
+        <div class="control">
+            <button type="submit" class="button is-success"> Import </button>
+        </div>
+
+        <form>
+
+</div>
+
+<script>
+ const fileInput = document.querySelector("#file-js-example input[type=file]");
+ fileInput.onchange = () => {
+     if (fileInput.files.length > 0) {
+         const fileName = document.querySelector("#file-js-example .file-name");
+         fileName.textContent = fileInput.files[0].name;
+     }
+ };
+</script>
+
+
+{% endblock %}

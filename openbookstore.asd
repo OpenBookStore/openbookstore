@@ -33,6 +33,9 @@
                :replic
                :cl-ansi-text
 
+               ;; import CSV
+               :lisp-stat
+
                ;; utils
                :alexandria
                :can

@@ -1,5 +1,13 @@
-
 # Changelog
+
+## Devel
+
+### Added
+
+- import books from a CSV file.
+  - mandatory columns: title, price.
+  - optional: isbn
+  - todo: quantity
 
 ## [0.3] - 2026-12-12
 
