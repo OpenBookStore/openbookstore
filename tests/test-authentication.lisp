@@ -1,4 +1,4 @@
-(in-package #:bookshops-test)
+(in-package #:openbookstore-test)
 
 (with-empty-db
   (openbookstore.models:bootstrap-base-roles)

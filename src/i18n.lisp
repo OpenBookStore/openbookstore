@@ -1,4 +1,4 @@
-(defpackage :bookshops.i18n
+(defpackage :openbookstore.i18n
   (:use :cl)
   (:import-from :gettext #:*current-locale*)
   (:export
@@ -11,7 +11,7 @@
    #:update-djula.pot)
   (:documentation "Internationalisation utilities"))
 
-(in-package :bookshops.i18n)
+(in-package :openbookstore.i18n)
 
 (setf (gettext:textdomain) "openbookstore")
 

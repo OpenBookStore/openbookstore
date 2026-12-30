@@ -1,5 +1,5 @@
 
-(defpackage bookshops-test.utils
+(defpackage openbookstore-test.utils
   (:use :cl)
   (:import-from :openbookstore.models
                 :*db*
@@ -9,7 +9,7 @@
                 :migrate-all)
   (:export :with-empty-db))
 
-(in-package bookshops-test.utils)
+(in-package openbookstore-test.utils)
 
 
 (defun random-string (length)

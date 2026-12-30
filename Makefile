@@ -51,8 +51,8 @@ build-package:
 build-gui:
 	$(LISP)	--non-interactive \
 		--load openbookstore.asd \
-		--eval '(ql:quickload :bookshops/gui)' \
-		--eval '(asdf:make :bookshops/gui)'
+		--eval '(ql:quickload :openbookstore/gui)' \
+		--eval '(asdf:make :openbookstore/gui)'
 
 docker-build:
 	sudo docker build . -t openbookstore
@@ -64,8 +64,8 @@ docker-run:
 test:
 	$(LISP) --non-interactive \
 		--load openbookstore.asd \
-		--load bookshops-test.asd \
-		--eval '(ql:quickload :bookshops-test)' # prove tests are run when loaded.
+		--load openbookstore-test.asd \
+		--eval '(ql:quickload :openbookstore-test)' # prove tests are run when loaded.
 
 # Install dependencies, mostly for docker (gitlab CI).
 install:
@@ -92,7 +92,7 @@ install:
 tr: ${MO_FILES}
 
 PO_TEMPLATE_DIR := locale/templates/LC_MESSAGES
-PO_TEMPLATE := ${PO_TEMPLATE_DIR}/bookshops.pot
+PO_TEMPLATE := ${PO_TEMPLATE_DIR}/openbookstore.pot
 
 # Rule to extract translatable strings from SRC
 ${PO_TEMPLATE_DIR}/lisp.pot: $(SRC)
@@ -107,14 +107,14 @@ ${PO_TEMPLATE_DIR}/djula.pot: $(HTML) src/i18n.lisp
 		--eval '(asdf:load-asd (truename "openbookstore.asd"))' \
 		--eval '(push :djula-binary *features*)' \
 		--eval '(ql:quickload :openbookstore)' \
-		--eval '(bookshops.i18n:update-djula.pot)'
+		--eval '(openbookstore.i18n:update-djula.pot)'
 
-# Rule to combine djula.pot and lisp.pot into bookshops.pot
+# Rule to combine djula.pot and lisp.pot into openbookstore.pot
 ${PO_TEMPLATE}: ${PO_TEMPLATE_DIR}/djula.pot ${PO_TEMPLATE_DIR}/lisp.pot
 	msgcat --use-first $^ > $@
 
 # Rule to generate or update the .po files from the .pot file
-locale/%/LC_MESSAGES/bookshops.po: ${PO_TEMPLATE}
+locale/%/LC_MESSAGES/openbookstore.po: ${PO_TEMPLATE}
 	mkdir -p $(@D)
 	[ -f $@ ] || msginit --locale=$* \
           -i $< \
@@ -122,6 +122,6 @@ locale/%/LC_MESSAGES/bookshops.po: ${PO_TEMPLATE}
 	&& msgmerge --update $@ $<
 
 # Rule to create the .mo files from the .po files
-locale/%/LC_MESSAGES/bookshops.mo: locale/%/LC_MESSAGES/bookshops.po
+locale/%/LC_MESSAGES/openbookstore.mo: locale/%/LC_MESSAGES/openbookstore.po
 	mkdir -p $(@D)
 	msgfmt -o $@ $<

@@ -12,7 +12,7 @@
                 :parse-number
                 :dict)
 
-  (:import-from :bookshops.i18n
+  (:import-from :openbookstore.i18n
                 :_)
 
   (:export :connect
@@ -67,8 +67,8 @@
    :find-sell
    :total-quantities)
   (:local-nicknames
-   (#:parameters #:bookshops.parameters)
-   (#:utils #:bookshops.utils)
+   (#:parameters #:openbookstore.parameters)
+   (#:utils #:openbookstore.utils)
    (#:a #:alexandria)))
 
 (uiop:define-package openbookstore
@@ -76,7 +76,7 @@
         :cl-ansi-text
         :log4cl
         ;;
-        :bookshops.utils)
+        :openbookstore.utils)
 
   (:import-from :openbookstore.models
                 ;; accessors
@@ -128,5 +128,5 @@
                     (#:fr #:bookshops.datasources.scraper-fr)
                     (#:argentina #:bookshops.datasources.scraper-argentina)
                     (#:models #:openbookstore.models)
-                    (#:utils #:bookshops.utils)
+                    (#:utils #:openbookstore.utils)
                     (#:a #:alexandria)))

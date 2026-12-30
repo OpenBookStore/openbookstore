@@ -1,14 +1,12 @@
 #|
-  This file is a part of bookshops project.
+  This file is a part of openbookstore project.
 |#
 
-(asdf:defsystem "bookshops-test"
+(asdf:defsystem "openbookstore-test"
   :author "vindarel"
   :license "GPL3"
   :depends-on ("openbookstore"
                "prove"
-               "mito"
-               "sxql"
                "parachute")
   :components ((:module "tests"
                 :components

@@ -1,5 +1,5 @@
 
-(in-package :bookshops.utils)
+(in-package :openbookstore.utils)
 
 ;; Are we running inside a real terminal window? Unbound by default.
 (defvar *termp*)

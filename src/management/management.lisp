@@ -1,14 +1,14 @@
-(defpackage bookshops.management
+(defpackage openbookstore.management
   (:use :cl
         :mito)
   (:import-from :openbookstore.models
                 :find-book
                 :price
                 :ensure-integer)
-  (:import-from :bookshops.utils)
+  (:import-from :openbookstore.utils)
   (:export :parse-prices)
   (:local-nicknames (:models :openbookstore.models)
-                    (:utils :bookshops.utils))
+                    (:utils :openbookstore.utils))
   (:documentation "Commands to work on the database (clean-up,...). Depends on models and needs cl-ppcre.
 
 - parse-prices
@@ -28,7 +28,7 @@
 
 "))
 
-(in-package :bookshops.management)
+(in-package :openbookstore.management)
 
 
 (defun parse-prices (&key dry-run)

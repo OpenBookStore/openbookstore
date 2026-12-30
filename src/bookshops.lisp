@@ -156,7 +156,7 @@
           ;; XXX: avoid circular dependencies:
           ;; we now want to call bookshops.manager, but this package relies on models,
           ;; we can't load it before. Fix.
-          (eval (read-from-string "(bookshops.manager::add-superuser)")))))
+          (eval (read-from-string "(openbookstore.manager::add-superuser)")))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
     ;; Run the interactive terminal application.
@@ -186,9 +186,9 @@
       ;; create commands from the exported functions and variables.
       (replic.completion:functions-to-commands :replic.base)
 
-      (setf replic:*help-preamble* "With cl-bookshops you can search for books by keywords or isbn, add some to your stock and explore it.")
-      (replic.completion:functions-to-commands :bookshops.commands)
-      (replic.completion:functions-to-commands :bookshops.manager)
+      (setf replic:*help-preamble* "With OpenBookStore you can search for books by keywords or isbn, add some to your stock and explore it.")
+      (replic.completion:functions-to-commands :openbookstore.commands)
+      (replic.completion:functions-to-commands :openbookstore.manager)
 
       ;; define completions.
       ;; (push '("add" . *results*) replic:*args-completions*)

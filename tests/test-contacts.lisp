@@ -1,4 +1,4 @@
-(in-package :bookshops-test)
+(in-package :openbookstore-test)
 
 (subtest "Create a contact"
   ;; Our fixtures work.
@@ -10,7 +10,7 @@
 (subtest "Lend books, see loans"
   (with-empty-db
     (with-fixtures
-      (ok (lend (first *books*) (first *contacts*))
+      (ok (openbookstore.models::lend (first *books*) (first *contacts*))
           "Lend")
       ;; error:
       ;; (ok (loans)

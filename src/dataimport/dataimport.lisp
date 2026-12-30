@@ -231,7 +231,7 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
                  (sqlite:execute-non-query/named db "insert into book (title, title_ascii, isbn, price)
     values (:title, :title_ascii, :isbn, :price)"
                                                  ":title" (gethash :title row/obj)
-                                                 ":title_ascii" (bookshops.utils:asciify
+                                                 ":title_ascii" (openbookstore.utils:asciify
                                                                  (gethash :title row/obj))
                                                  ":isbn" (gethash :isbn row/obj)
                                                  ":price" (gethash :price row/obj)
@@ -241,7 +241,7 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
                                                  ;; ":quantity" (gethash :quantity row/obj)
 
                                                  ;; ":authors" (gethash 'authors row/obj)
-                                                 ;; ":authors-ascii" (bookshops.utils:asciify (gethash 'authors row/obj))
+                                                 ;; ":authors-ascii" (openbookstore.utils:asciify (gethash 'authors row/obj))
                                                  ))
             ))))
 

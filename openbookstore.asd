@@ -76,6 +76,11 @@
                          ;; Depends on the above.
                          (:file "datasources")))
 
+               ;; WIP <2026-12-30>
+               ;; (:module "src/dataimport"
+               ;;          :components
+               ;;          ((:file "dataimport")))
+
                (:module "src"
                         :components
                         ;; stand-alone packages.
@@ -165,7 +170,7 @@
   ;; :long-description
   ;; #.(read-file-string
   ;;    (subpathname *load-pathname* "README.md"))
-  :in-order-to ((test-op (test-op "bookshops-test"))))
+  :in-order-to ((test-op (test-op "openbookstore-test"))))
 
 
 ;; Don't ship libssl, rely on the target OS'.
@@ -180,7 +185,7 @@
   (uiop:dump-image (asdf:output-file o c) :executable t :compression t))
 
 
-(asdf:defsystem "openbookstore.gui"
+(asdf:defsystem "openbookstore/gui"
   :version "0.1.0"
   :author "vindarel"
   :license "GPL3"
@@ -191,14 +196,14 @@
                 ((:file "gui"))))
 
   :build-operation "program-op"
-  :build-pathname "bookshops-gui"
-  :entry-point "bookshops.gui:main"
+  :build-pathname "openbookstore-gui"
+  :entry-point "openbookstore.gui:main"
 
   :description "Simple graphical user interface to manage one's books."
   ;; :long-description
   ;; #.(read-file-string
   ;;    (subpathname *load-pathname* "README.md"))
-  :in-order-to ((test-op (test-op "bookshops-test"))))
+  :in-order-to ((test-op (test-op "openbookstore-test"))))
 
 ;; Now ASDF wants to update itself and crashes.
 ;; On the target host, when we run the binary, yes. Damn!

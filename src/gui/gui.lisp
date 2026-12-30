@@ -11,7 +11,7 @@
                 :last-books)
   (:export :main))
 
-(in-package :bookshops.gui)
+(in-package :openbookstore.gui)
 
 (defparameter +results-columns-width+ nil
   "Width of the treeview columns. List of integers.")
@@ -97,7 +97,7 @@
   (loop for result in results
      do (treeview-insert-item tree
                               ;; title is only a nodgui generic method.
-                              :text (bookshops:title result)
+                              :text (openbookstore:title result)
                               ;; xxx: numbers stick to the left instead of the right.
                               ;; note: repetition in the ordering and naming of columns.
                               :column-values (list (authors result)

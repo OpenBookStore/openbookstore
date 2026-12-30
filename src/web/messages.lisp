@@ -15,13 +15,13 @@
 ;;;
 ;;; ;TODO: handle many messages
 
-(defpackage bookshops.messages
+(defpackage openbookstore.messages
   (:use :cl)
   (:export :add-message
            :get-message-text
            :get-message/status))
 
-(in-package :bookshops.messages)
+(in-package :openbookstore.messages)
 
 ;; CSS classes. Overwrite, or adapt your stylesheet.
 (defparameter +class-success+ "is-success")

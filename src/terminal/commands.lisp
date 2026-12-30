@@ -1,4 +1,4 @@
-(defpackage bookshops.commands
+(defpackage openbookstore.commands
   (:use :cl
         :mito
         :cl-ansi-text)
@@ -8,7 +8,7 @@
   (:import-from :openbookstore
                 :search-books)
 
-  (:import-from :bookshops.i18n
+  (:import-from :openbookstore.i18n
                 :_)
 
   (:import-from :openbookstore.models
@@ -16,8 +16,8 @@
                 :print-quantity-red-green)
 
   (:local-nicknames (#:models #:openbookstore.models)
-                    (#:utils #:bookshops.utils)
-                    (#:i18n #:bookshops.i18n))
+                    (#:utils #:openbookstore.utils)
+                    (#:i18n #:openbookstore.i18n))
 
   (:export :main
            :search
@@ -44,7 +44,7 @@
 To create a new command, write a function and export it.
 To define its completion arguments, use `replic.completion:add-completion'."))
 
-(in-package :bookshops.commands)
+(in-package :openbookstore.commands)
 
 (defparameter *page-size* 20
   "Maximum number of lines to show when printing results.")

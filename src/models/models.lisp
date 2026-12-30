@@ -193,12 +193,12 @@ searches. This method was thought the most portable.
 (defmethod (setf authors) :after (val (book book))
   (log:debug "updating authors-ascii too")
   (setf (authors-ascii book)
-        (bookshops.utils::asciify (slot-value book 'authors))))
+        (openbookstore.utils::asciify (slot-value book 'authors))))
 
 (defmethod (setf publisher) :after (val (book book))
   (log:debug "updating publisher-ascii too")
   (setf (publisher-ascii book)
-        (bookshops.utils::asciify (slot-value book 'publisher))))
+        (openbookstore.utils::asciify (slot-value book 'publisher))))
 
 (defgeneric price (obj)
   (:documentation "Return the price of the current object. Return 0 if nil."))
@@ -430,13 +430,13 @@ searches. This method was thought the most portable.
                              :details-url details-url
                              :cover-url cover-url
                              :title title
-                             :title-ascii (bookshops.utils::asciify title)
+                             :title-ascii (openbookstore.utils::asciify title)
                              :isbn isbn
                              :quantity quantity
                              :authors authors
-                             :authors-ascii (bookshops.utils::asciify authors)
+                             :authors-ascii (openbookstore.utils::asciify authors)
                              :publisher publisher
-                             :publisher-ascii (bookshops.utils::asciify publisher)
+                             :publisher-ascii (openbookstore.utils::asciify publisher)
                              :price (utils:ensure-float price)
                              :date-publication date-publication)))
 

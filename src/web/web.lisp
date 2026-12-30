@@ -315,7 +315,7 @@ Slime reminders:
                   ((utils:isbn-p q)
                    (list (models:find-by :isbn q)))
                   (q
-                   (models:find-book :query (bookshops.utils::asciify q)
+                   (models:find-book :query (openbookstore.utils::asciify q)
                                      :shelf shelf))
                   (t
                    ;; XXX: pagination
@@ -452,7 +452,7 @@ Slime reminders:
     (title isbn price authors shelf-id new-shelf-name)
   ;; see also: the API for POST updates.
   ;; (describe (hunchentoot:start-session) t)
-  ;; (log:info (bookshops.messages::add-message "Hello message :)"))
+  ;; (log:info (openbookstore.messages::add-message "Hello message :)"))
   ;;
   ;; If we have URL params, that means we tried to submit a form,
   ;; and got a validation error, so we want to re-show the data submitted.
@@ -472,7 +472,7 @@ Slime reminders:
                       :title "New book - OpenBookstore"
                       :card card
                       :more-form-data more-form-data
-                      :messages/status (bookshops.messages:get-message/status))))
+                      :messages/status (openbookstore.messages:get-message/status))))
 
 ;; Carde create: POST.
 (models:define-role-access card-create/post-route :view :editor)
@@ -482,13 +482,13 @@ Slime reminders:
     (title isbn price authors shelf-id new_shelf_name)
 
   (when (str:blankp title)
-    (bookshops.messages::add-message "Please enter a title" :status :warning)
+    (openbookstore.messages::add-message "Please enter a title" :status :warning)
     (hunchentoot:redirect "/card/create"))
 
   ;; XXX: handle more than one validation message.
   (when (and (str:non-blank-string-p isbn)
-             (not (bookshops.utils:isbn-p isbn)))
-    (bookshops.messages::add-message (format nil "This doesn't look like an ISBN: ~a" isbn) :status :warning)
+             (not (openbookstore.utils:isbn-p isbn)))
+    (openbookstore.messages::add-message (format nil "This doesn't look like an ISBN: ~a" isbn) :status :warning)
     (hunchentoot:redirect
      ;; Redirect to the create page, give the pre-entered data as URL params.
      ;; We could also use session data.
@@ -501,13 +501,13 @@ Slime reminders:
                          :new-shelf-name new_shelf_name)))
   (handler-case
       (let ((book (models:make-book :title title
-                                    :isbn (bookshops.utils:clean-isbn isbn)
+                                    :isbn (openbookstore.utils:clean-isbn isbn)
                                     :authors (str:trim authors)
                                     :shelf-id shelf-id
                                     :new-shelf-name new_shelf_name
                                     :price (utils:ensure-float price))))
         (mito:save-dao book)
-        (bookshops.messages:add-message "The book was created successfully.")
+        (openbookstore.messages:add-message "The book was created successfully.")
         (hunchentoot:redirect "/card/create"))
     (error (c)
       ;; XXX: 404 handled by hunchentoot
@@ -522,13 +522,13 @@ Slime reminders:
     ()
   ;; see also: the API for POST updates.
   ;; (describe (hunchentoot:start-session) t)
-  ;; (log:info (bookshops.messages::add-message "Hello message :)"))
+  ;; (log:info (openbookstore.messages::add-message "Hello message :)"))
   (let ((card (models::find-by :id id)))
     (render-template* +card-update.html+ nil
                       :card card
                       :shelves (models::find-shelf)
                       :title (format nil "Edit: ~a - OpenBookstore" (str:shorten 40 (models:title card) :ellipsis "…"))
-                      :messages/status (bookshops.messages:get-message/status))))
+                      :messages/status (openbookstore.messages:get-message/status))))
 
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -547,14 +547,14 @@ Slime reminders:
   ;; Do we have a title?
   ;; (shouldn't happen client side, it is a required field)
   (when (str:blankp title)
-    (bookshops.messages::add-message "Please enter a title" :status :warning)
+    (openbookstore.messages::add-message "Please enter a title" :status :warning)
     ;; ;XXX: redirect to update form.
     (hunchentoot:redirect "/card/create"))
 
   ;; Is it a valid ISBN, if any?
   (when (and (str:non-blank-string-p isbn)
-             (not (bookshops.utils:isbn-p isbn)))
-    (bookshops.messages::add-message (format nil "This doesn't look like an ISBN: ~a" isbn) :status :warning)
+             (not (openbookstore.utils:isbn-p isbn)))
+    (openbookstore.messages::add-message (format nil "This doesn't look like an ISBN: ~a" isbn) :status :warning)
 
     ;; Update our current card object (don't save it),
     ;; so we show the user data in the form.
@@ -574,7 +574,7 @@ Slime reminders:
                           :card card
                           :shelves (models::find-shelf)
                           :title (format nil "Edit: ~a - OpenBookstore" (str:shorten 40 (models:title card) :ellipsis "…"))
-                          :messages/status (bookshops.messages:get-message/status)))))
+                          :messages/status (openbookstore.messages:get-message/status)))))
 
   ;;
   ;; XXX: validate other fields, even if they have a little client-side validation:
@@ -602,7 +602,7 @@ Slime reminders:
         ;; Save.
         (mito:save-dao book)
         ;; We don't see the message after a redirect, too bad.
-        ;; (bookshops.messages:add-message "The book was updated successfully.")
+        ;; (openbookstore.messages:add-message "The book was updated successfully.")
         (hunchentoot:redirect (easy-routes:genurl 'route-card-page
                                                   :slug (str:concat id "-" (slug:slugify title)))))
     (error (c)

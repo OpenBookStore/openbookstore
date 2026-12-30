@@ -1,6 +1,6 @@
-(defpackage :bookshops.utils
+(defpackage :openbookstore.utils
   (:use :cl
-        :bookshops.parameters)
+        :openbookstore.parameters)
   (:export #:isbn-p
            #:asciify
            #:clean-isbn
@@ -15,7 +15,7 @@
            )
   (:documentation "Utilities that do not depend on models."))
 
-(in-package :bookshops.utils)
+(in-package :openbookstore.utils)
 
 (defparameter *isbn-accepted-lengths* '(13))
 

@@ -31,7 +31,7 @@
     (list res)))
 
 (defun local-key-search (q)
-  (models:find-book :query (bookshops.utils::asciify q)))
+  (models:find-book :query (openbookstore.utils::asciify q)))
 
 (declaim (ftype (function (hash-table &key (:save boolean)) models:book) save-remote-find))
 
@@ -68,7 +68,7 @@
   (declare (type string q))
   (models::check-in-stock
    (cond
-     ((bookshops.utils:isbn-p q) (remote-isbn-search q :datasource datasource))
+     ((openbookstore.utils:isbn-p q) (remote-isbn-search q :datasource datasource))
      ((not (str:blank? q)) (remote-key-search q :datasource datasource))
      (t nil))))
 
