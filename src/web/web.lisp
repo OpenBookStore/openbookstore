@@ -79,9 +79,11 @@ Slime reminders:
 
 (djula:def-filter :quantity (card)
   (typecase card
-    (models:book (models:quantity card))
-    (models:place-copies (models:place-copy-quantity card))
-    (t (or (access:access card :in-stock) 0))))
+    (models:book
+     (models:quantity card))
+    (t
+     (or (access:access card :in-stock)
+         0))))
 
 (djula:def-filter :name (obj)
   (format nil "~a" (models:name obj)))
@@ -377,9 +379,7 @@ Slime reminders:
                       :q q
                       :card book
                       :referer-route referer-route
-                      :places-copies
-                      (openbookstore.models::book-places-quantities book)
-                      :places (openbookstore.models:find-places))))
+                      )))
 
 (defun redirect-to-search-result (route query book)
   (hunchentoot:redirect
@@ -390,11 +390,10 @@ Slime reminders:
 (openbookstore.models:define-role-access add-or-create-route :view :editor)
 (defroute card-add-stock-route ("/card/add-stock/" :method :post
                                                    :decorators ((@check-roles add-or-create-route)))
-    (q place-id (quantity :parameter-type 'integer :init-form 0) isbn
+    (q (quantity :parameter-type 'integer :init-form 0) isbn
        (referer-route :parameter-type 'string :init-form "/search"))
-  (let ((card (models:find-by :isbn isbn))
-        (place (models:find-place-by :id place-id)))
-    (openbookstore.models:add-to place card :quantity quantity)
+  (let ((card (models:find-by :isbn isbn)))
+    (openbookstore.models:add-book card :quantity quantity)
     (redirect-to-search-result referer-route q card)))
 
 (openbookstore.models:define-role-access add-or-create-route :view :editor)
@@ -418,7 +417,7 @@ Slime reminders:
               :update updatep)
              (models:find-by :id book-id))))
     (models:save-book book)
-    (openbookstore.models:add-to (models:default-place) book :quantity quantity)
+    (openbookstore.models:add-book book :quantity quantity)
     (redirect-to-search-result referer-route q book)))
 
 ;; Card view.
@@ -440,7 +439,6 @@ Slime reminders:
        (render-template* +card-stock.html+ nil
                          :messages nil
                          :card card
-                         :places-copies (models::book-places-quantities card)
                          :shelves shelves
                          :borrowed-books (models::find-book-loans card)
                          :raw raw))

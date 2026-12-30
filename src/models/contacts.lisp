@@ -3,9 +3,9 @@
 
 ;; see exports below.
 
-;; A contact is like a place, except we know it is a person (useful for completion).
+;; A contact is like a pos (a place), except we know it is a person (useful for completion).
 ;; Books at someone's place aren't in at home now.
-(defclass contact (place)
+(defclass contact (pos)
   ()
   (:metaclass mito:dao-table-class))
 
@@ -17,7 +17,7 @@
 ;;   (:metaclass dao-table-class))
 
 (defclass contact-copies ()
-  ;; XXX: use dao-table-mixin, do not inherit from place-copies, or maybe factorize book and quantity, not place and contact (we'll get place of id 1 instead of the contact).
+  ;; XXX: use dao-table-mixin, do not inherit from pos-copies, or maybe factorize book and quantity, not pos and contact (we'll get pos of id 1 instead of the contact).
   ;; Not inheriting = having to define the methods (title, name, quantity).
   ;; Update <2023-12-22 Fri> uh what does that old comment mean?
   ;; I simplified the accessor names to simply book, contact, quantity, and defined title and name. All is well…
@@ -75,7 +75,7 @@
 
 (defun find-contacts (&optional query)
   "If query (list of strings), return contacts matching this name. Otherwise, return all contacts."
-  ;; xxx: factorize with find-places
+  ;; xxx: factorize with find-poss
   (if query
       (progn
         ;; xxx should be same interface as find-book

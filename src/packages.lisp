@@ -16,7 +16,6 @@
                 :_)
 
   (:export :connect
-           :add-to
            :ensure-tables-exist
            :bootstrap-base-roles
            ;; book accessors
@@ -34,14 +33,7 @@
            :quantity :set-quantity
            :delete-books :delete-obj :delete-objects
 
-           ;; places
-           :place :place-copies :place-copies-book
-           :make-place :create-place :current-place :save-place :print-place
-           :find-places :find-place-by
-           :default-place
-           :add-to :remove-from :move
-           :*current-place*
-           :place-copy-quantity
+           :add-book :remove-book  ;; :move
 
            ;; lists, baskets
            :find-baskets
@@ -72,7 +64,8 @@
            :make-sale
    :list-of-books
    :list-of-search-results
-   :find-sell)
+   :find-sell
+   :total-quantities)
   (:local-nicknames
    (#:parameters #:bookshops.parameters)
    (#:utils #:bookshops.utils)
@@ -86,7 +79,6 @@
         :bookshops.utils)
 
   (:import-from :openbookstore.models
-                :default-place
                 ;; accessors
                 :publisher
                 :title

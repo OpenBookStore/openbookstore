@@ -3,9 +3,12 @@
 ;; DB connection, migrations.
 ;;
 
+(defvar *db* nil
+  "DB connection object, returned by (connect).")
+
 (defparameter *tables* '(book
-                         place
-                         place-copies
+                         pos
+                         pos-copies
                          contact
                          contact-copies
                          basket

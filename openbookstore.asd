@@ -180,11 +180,11 @@
   (uiop:dump-image (asdf:output-file o c) :executable t :compression t))
 
 
-(asdf:defsystem "bookshops/gui"
+(asdf:defsystem "openbookstore.gui"
   :version "0.1.0"
   :author "vindarel"
   :license "GPL3"
-  :depends-on (:bookshops
+  :depends-on (:openbookstore
                :nodgui)
   :components ((:module "src/gui"
                 :components

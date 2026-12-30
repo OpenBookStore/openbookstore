@@ -150,9 +150,7 @@
     (mito:save-dao payment)  ;XXX: why save the payment? This leaked threw a PR review.
     (mapc #'mito:save-dao bookobjs)
     (dolist (sold bookobjs)
-      (add-to (default-place)
-              (card sold)
-              :quantity (- (quantity sold))))
+      (add-book (card sold) :quantity (- (quantity sold))))
     sale))
 
 #+(or)

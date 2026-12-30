@@ -31,7 +31,6 @@
            :stats
            :create
            :delete
-           :places
            :move
            :lend
            :contacts
@@ -163,7 +162,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
     (let* ((bk (nth index *last-results*)))
       (format t "Registering ~a..." (models:title bk))
       (let ((new (models:save-book bk)))
-        (models:add-to (models:default-place) new)
+        (models:add-book new)
         (format t "done. id: ~a~&" (object-id new))))))
 
 (defun total-pages (total)
@@ -261,18 +260,16 @@ By default, add to the stock. If an optional list name is given, add it to the l
        (let ((negative (models:negative-quantities)))
          (format t "~a book(s) have a negative stock:~&" (length negative))
          (mapcar (lambda (it)
-                   (format t "~2a- ~35a ~2a- ~20a: x~a~&"
-                           (object-id (models:place-copies-book it))
+                   (format t "~2a- ~35a: x~a~&"
+                           (object-id it)
                            (models:title it)
-                           (object-id (models:place it))
-                           (models:name it)
                            (print-quantity-red-green (models:quantity it))))
                  negative))))))
 
 (replic.completion:add-completion "stats" '("noisbn" "negative"))
 
 (defun create (&optional what)
-  "Create a new book or a new place."
+  "Create a new book."
   (unless what
     (setf what "book"))
   (when (symbolp what)
@@ -280,8 +277,6 @@ By default, add to the stock. If an optional list name is given, add it to the l
   (cond
     ((string-equal what "book")
      (create-book))
-    ((string-equal what "place")
-     (create-place))
     (t
      (format t "Unrecognized command. Nothing to do."))))
 
@@ -315,7 +310,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
     (unless (str:blankp shelf-name)
       (setf shelf (models::find-shelf-by :name (str:trim shelf-name))))
     (models:make-book :title title :authors authors :price price
-                      :shelf shelf)))
+                      :shelf shelf :quantity quantity)))
 
 (defun create-book ()
   "Create a new book."
@@ -324,26 +319,16 @@ By default, add to the stock. If an optional list name is given, add it to the l
   (let (bk)
     (setf bk (create-book-form))
     (models:save-book bk)
-    (models:add-to (models:default-place) bk)
     ;; set this for completion of ids of other commands.
     (setf *last-page* (list bk))
     (models:print-obj bk)))
 
-(defun create-place ()
-  "Interactively create a new place."
-  (let (name)
-    (setf name (%readline :prompt (%format-required "Name")))
-    (when (str:blank? name)
-      (error "The name field is mandatory, please try again."))
-    (models::create-place name)))
-
-(replic.completion:add-completion "create" '("book"
-                                             "place"))
+(replic.completion:add-completion "create" '("book"))
 
 (defun delete (what &rest kw)
-  "Delete, after confirmation, the books or places whose title (or name) match the given keywords. Also accepts ids as arguments.
+  "Delete, after confirmation, the books whose title match the given keywords. Also accepts ids as arguments.
 
-   Usage: delete books/places <keywords or ids>
+   Usage: delete books <keywords or ids>
 
    For example, `delete books onc tim` will find a book with title 'once upon a time'."
   ;; (unless (eql (type-of kw) 'cons)
@@ -351,10 +336,8 @@ By default, add to the stock. If an optional list name is given, add it to the l
   (let* ((what (str:string-case what
                  ("books"
                   #'models:find-book)
-                 ("places"
-                  #'models:find-places)
                  (t
-                  (error "We don't know how to delete '~a'. Please give one of 'books', 'places' as the first argument (use TAB-completion)." what))))
+                  (error "We don't know how to delete '~a'. Please give one of 'books' (sole choice now!) as the first argument (use TAB-completion)." what))))
          (objlist (when kw
                     (funcall what (str:join "%" kw)))))
     (if objlist
@@ -366,25 +349,11 @@ By default, add to the stock. If an optional list name is given, add it to the l
             (models:delete-objects objlist)))
         (format t (_ "~&No results, nothing to do.~&")))))
 
-(replic.completion:add-completion "delete" '("books"
-                                             "places"))
+(replic.completion:add-completion "delete" '("books"))
 
 ;;
-;; Places
+;; Point of Sells
 ;;
-
-(defun places (&optional name &rest rest)
-  "Show a summary of all places or the given one.
-
-   If print-details is t, print a paginated list of books inside this place."
-  ;; a name can be of many words. Join them.
-  (when rest
-    (setf name (cons name rest)))
-  (let ((models::*print-details* name))
-    (mapcar #'models:print-place (models:find-places name))))
-
-(defun place-names ()
-  (mapcar #'models:name (models:find-places)))
 
 (defun contact-names ()
   (mapcar #'models:name (models:find-contacts)))
@@ -395,23 +364,6 @@ By default, add to the stock. If an optional list name is given, add it to the l
   (when (str:starts-with? "x" (car (last rest)))
     (parse-integer (str:substring 1 t (car (last rest))))))
 
-(defun move (bk name &rest rest)
-  "Move a book to the given place.
-
-  Give the book id and the place name (use TAB-completion).
-  The place of origin is the current one we are in. Change it with the command 'inside ...' (use TAB completion again)."
-  (when (stringp bk)
-    (setf bk (parse-integer bk)))
-  (let* ((book (models:find-by :id bk))
-         (quantity (or (parse-quantity rest)
-                       1))
-         (name (if (str:starts-with? "x" (car (last rest)))
-                   (cons name (butlast rest))
-                   (cons name rest)))
-         (place (models:find-place-by :name (str:unwords name))))
-    (models:move book place :quantity quantity)))
-
-(replic.completion:add-completion "move" #'place-names)
 
 (defun contacts (&optional name)
   "Show our contacts and the books they borrowed."
@@ -476,6 +428,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
 ;; Others
 ;;
 
+#++ ;; deprecated use of places, the ux could be used for other movements? <2026-12-30>
 (defun inside (&rest rest)
   "Print the current place, or change it."
   (if rest
@@ -487,9 +440,6 @@ By default, add to the stock. If an optional list name is given, add it to the l
         (format t "Now inside ~a.~&" name))
       (progn
         (format t "Current place: ~a.~&" (models:name (models:current-place))))))
-
-(replic.completion:add-completion "places" #'place-names)
-(replic.completion:add-completion "inside" #'place-names)
 
 (defun fortune ()
   (if (probe-file "/usr/games/fortune")
@@ -505,8 +455,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
   (setf *last-results* nil)
   (setf *last-search* nil)
   (setf *page-size* 15)
-  (setf *current-page* 1)
-  (setf models:*current-place* (models:default-place)))
+  (setf *current-page* 1))
 
 ;; I used that as a sanity check
 

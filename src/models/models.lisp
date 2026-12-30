@@ -29,11 +29,7 @@ searches. This method was thought the most portable.
 
 (defparameter *db-name* nil)
 
-(defvar *db* nil
-  "DB connection object, returned by (connect).")
-
-(defvar *current-place* nil
-  "The current place we manipulate the books from.")
+(defparameter *current-pos* nil)
 
 (defun db-name ()
   "Get our DB full path name.
@@ -94,6 +90,14 @@ searches. This method was thought the most portable.
     :initform nil
     :type (or integer null) ;; integer: for compatibility. Otherwise, Mito is strict about float and fails.
     :col-type (or :integer :null))
+
+   (quantity
+    :accessor quantity
+    :initarg :quantity
+    :initform 0
+    :type (or integer null)
+    :col-type (or :integer :null)
+    :documentation "The quantity in stock. There is one global stock for a bookstore (and not several stock Places, like until v0.4).")
 
    (authors
     :accessor authors
@@ -166,8 +170,8 @@ searches. This method was thought the most portable.
 
   (:metaclass mito:dao-table-class)
   (:documentation "A book represents the book entity, not the physical object.
-     It may not have an isbn.
-     A book is stored in one or many places."))
+     It has a quantity in stock (or nil if it was consulted but never moved in stock).
+     It may not have an isbn."))
 
 (defgeneric title (obj)
   (:documentation "Title of a book.")
@@ -233,191 +237,128 @@ searches. This method was thought the most portable.
               (decf i))
             (reverse results))))
 
-(defclass place ()
+(defclass pos ()
   ((name
-    ;; accessor as generic, for the intermediate class too.
     :initarg :name
     :initform nil
+    :accessor name
     :col-type (:varchar 128)))
   (:metaclass mito:dao-table-class)
-  (:documentation "Where the books are stored.
-    It could be a temporary place, like a stand, or a friend's. We are allowed to sell from certain
-    places, not from others."))
+  (:documentation "A point of sell. Could be a fare or a permanent or temporary point of sell in the store.
 
+  Reminder (changed in v0.4): there is only one global stock. All books are in one stocking place."))
+
+;; A generic with no values that doesn't throw an error on unrelated objects…
+;; bad idea from a newbie? <2026-12-30>
 (defgeneric name (obj)
   (:documentation "Name of this object.")
   (:method (obj)
-    ;; nothing
+    (values)
     ))
 
-(defmethod name ((place place))
-  (slot-value place 'name))
-
-(defmethod (setf name) (val (place place))
-  (setf (slot-value place 'name) val))
-
-;; Intermediate table for the book <-> place many-to-many relationship.
-(defclass place-copies ()
+;; Intermediate table for the book <-> pos many-to-many relationship.
+(defclass pos-copies ()
   ((book
-    :accessor place-copies-book
+    :accessor book
     :initarg :book
     :initform nil
     :col-type book)
-   (place
-    :accessor place
-    :initarg :place
+   (pos
+    :accessor pos
+    :initarg :pos
     :initform nil
-    :col-type place)
+    :col-type pos)
    (quantity
-    :accessor place-copy-quantity
+    :accessor pos-copy-quantity
     :initform 0
     :col-type (or (:integer) :null)))
   (:metaclass mito:dao-table-class)
-  (:documentation "Intermediate table between books and places.
-    Specifies the quantity in the given place."))
+  (:documentation "Intermediate table between books and poss.
+    Specifies the quantity in the given pos."))
 
-(defmethod print-object ((pc place-copies) stream)
+(defmethod print-object ((pc pos) stream)
   (print-unreadable-object (pc stream :type t :identity t)
     (with-slots (quantity) pc
       (format stream "book \"~a\" in \"~a\", x~a"
               (str:shorten 20 (title pc))
-              (name (place pc))
+              (name (pos pc))
               quantity))))
 
-(defmethod title ((it place-copies))
-  (if (place-copies-book it)
-      (title (place-copies-book it))
+(defmethod title ((it pos))
+  (if (book it)
+      (title (book it))
       "<no book>"))
 
-(defmethod name ((it place-copies))
-  (name (place it)))
+(defun make-pos (name)
+  "Create a Pos object (don't save in the DB)."
+  (make-instance 'pos :name name))
 
-(defmethod price ((place place))
-  (reduce #'+ (mapcar #'price (place-books place))))
+(defun save-pos (pos)
+  (mito:insert-dao pos))
 
-(defun make-place (name)
-  "Create a Place object (don't save in the DB)."
-  (make-instance 'place :name name))
+(defun create-pos (name)
+  "Create and save a `pos' object in DB."
+  (mito:create-dao 'pos :name name))
 
-(defun save-place (place)
-  (mito:insert-dao place))
-
-(defun create-place (name)
-  "Create and save a `place' object in DB."
-  (mito:create-dao 'place :name name))
-
-(defun default-place ()
-  "Return the default place (the first created one by default).
+(defun default-pos ()
+  "Return the default pos (the first created one by default).
    If none exist, create one."
   ;TODO: do that once at startup and bind a variable.
   (when (mito.connection:connected-p)
-    ;; Check the connection because of setf *current-place* in commands package.
+    ;; Check the connection because of setf *current-pos* in commands package.
     ;; Or initialize it elsewhere.
-    (if (= 0 (mito:count-dao 'place))
-        (create-place "home")
-        (first (mito:select-dao 'place (sxql:order-by (:asc :id)))))))
+    (if (= 0 (mito:count-dao 'pos))
+        (create-pos "home")
+        (first (mito:select-dao 'pos (sxql:order-by (:asc :id)))))))
 
-(defun current-place ()
-  "Return the current place, set it with the default one if needed."
+(defun current-pos ()
+  "Return the current pos, set it with the default one if needed."
   ;; since it wasn't initialized, see above.
-  (or *current-place*
-      (setf *current-place* (default-place))))
+  (or *current-pos*
+      (setf *current-pos* (default-pos))))
 
-(defun find-places (&optional query)
-  "If query (list of strings), return places matching this name. Otherwise, return all places."
+(defun find-poss (&optional query)
+  "If query (list of strings), return poss matching this name. Otherwise, return all poss."
   (if query
       (progn
         ;; xxx should be same interface as find-book
         (unless (consp query)
           (setf query (cons query nil)))
-        (mito:select-dao 'place
+        (mito:select-dao 'pos
           (sxql:where (:like :name (str:concat "%" (str:join "%" query) "%")))))
-      (mito:select-dao 'place)))
+      (mito:select-dao 'pos)))
 
-(defun find-place-by (key val)
-  "Find a place by key. "
+(defun find-pos-by (key val)
+  "Find a pos by key. "
   (when val
-    (mito:find-dao 'place key val)))
+    (mito:find-dao 'pos key val)))
 
-(defmethod print-object ((place place) stream)
-  (print-unreadable-object (place stream :type t :identity t)
-    (format stream "~a" (name place))))
+(defmethod print-object ((pos pos) stream)
+  (print-unreadable-object (pos stream :type t :identity t)
+    (format stream "~a" (name pos))))
 
 (defparameter *print-details* nil
   "Print some lists with details.")
 
-(defun print-place (place &key (stream t) (details *print-details*))
-  "Print the name of the place and its number of books.
-   If :details is t, print a paginated list of its books."
-  (format stream "~2a - ~40a~t x~3a/ ~3a total: ~3a~&"
-          (mito:object-id place)
-          (name place)
-          (length (place-books place))
-          (reduce #'+ (mapcar #'place-copy-quantity (place-books place)))
-          (price place))
-  (when details
-    (format stream "~a~&" (mapcar #'print-book (place-books place)))))
+(defun add-book (bk &key (quantity 1))
+  "Add the given book to the stock.
 
-(defmethod print-obj ((obj place) &optional (stream t))
-  (print-place obj :stream stream))
-
-(defun place-books (place)
-  (mapcar #'place-copies-book (mito:select-dao 'place-copies
-                                (sxql:where (:= :place place)))))
-
-(defun book-places (bk)
-  (mapcar #'place (mito:select-dao 'place-copies
-                    (sxql:where (:= :book bk)))))
-
-(defun book-places-quantities (bk)
-  "Return the intermediate objects place-copies, so than we can know how
-  many copies of this book are in what places."
-  (mito:select-dao 'place-copies
-    (sxql:where (:= :book bk))))
-
-(defun add-to (place bk &key (quantity 1))
-  "Add the given book to this place.
    Return the quantity. nil means it is not present."
-  (assert place)
   (assert bk)
   (unless (mito:object-id bk)
     (error "The book ~a is not saved in DB." bk))
-  (let ((existing (mito:find-dao 'place-copies :place place :book bk))
-        place-copy)
-    (if existing
-        (progn
-          (log:info "The book ~a exists in ~a." bk place)
-          (incf (place-copy-quantity existing) quantity)
-          (mito:save-dao existing)
-          (quantity existing))
-        (progn
-          (log:info "~a doesn't exist in ~a yet, let's add it.~&" bk place)
-          (setf place-copy (make-instance 'place-copies
-                                          :place place
-                                          :book bk
-                                          :quantity quantity))
-          (mito:insert-dao place-copy)
-          (quantity bk)))))
+  (incf (quantity bk) quantity)
+  (mito:save-dao bk))
 
-(defun remove-from (place bk &key (quantity 1))
-  "Remove the given book from this place.
-   Return the quantity.
-   If the book was never in the original place, don't remove it. Otherwise, it can end in a negative quantity."
+(defun remove-book (bk &key (quantity 1))
+  "Remove the given book from the stock.
+
+   Return the quantity."
   (unless (mito:object-id bk)
     (error "The book ~a is not saved in the DB." bk))
-  (let ((existing (mito:find-dao 'place-copies :place place :book bk))
-        qty)
-    (if existing
-        (progn
-          (setf qty (quantity existing))
-          (setf (quantity existing) (decf qty quantity))
-          (mito:save-dao existing)
-          ;; (when (minusp qty)
-          ;;   (format t "~a" (red (format nil "mmh, you now have a negative stock of \"~a\"" (title bk)))))
-          qty)
-        (progn
-          (format t "Will not remove the book ~a from ~a, it doesn't exist there.~&" bk place)
-          nil))))
+  (decf (quantity bk) quantity)
+  (mito:save-dao bk))
+
 
 (defun print-quantity-red-green (qty)
   "If qty is > 0, print in green. If < 0, in red."
@@ -449,33 +390,6 @@ searches. This method was thought the most portable.
 (defmethod print-obj ((obj book) &optional (stream t))
   (print-book obj stream))
 
-(defun print-book-repartition (bk)
-  "Print a list of places where this book exists with its quantity.
-   bk: book object or id (int).
-
-   Example output:
-
-   1  - default place                              x1
-   2  - second place                               x-2
-   "
-  (when (integerp bk)
-    (setf bk (mito:find-dao 'book :id bk)))
-  (let ((bk-places (mito:select-dao 'place-copies
-                     (sxql:where (:= :book bk)))))
-    (if bk-places
-        (progn
-          (format t "----------~&")
-          (format t "In places:~%")
-          (format t "----------~%")
-
-          (mapc (lambda (it)
-                  (format t "~2a - ~40a ~t x~a~&"
-                          (mito:object-id (place it))
-                          (name (place it))
-                          (print-quantity-red-green (quantity it))))
-                bk-places))
-        (format t "~%This book is not registered in any place.~&"))))
-
 (defun print-book-details (bk)
   (cond
     ((integerp bk)
@@ -489,13 +403,14 @@ searches. This method was thought the most portable.
         (format t "~a x ~a~&" (cl-ansi-text:blue (title bk)) (quantity bk))
         (format t "~t~a~&" (authors bk))
         (format t "~tisbn: ~a~&" (isbn bk))
+        (format t "~tquantity: ~a~&" (quantity bk))
         (format t "~t~a~&" (price bk))
         (format t "~tcover: ~a~&" (cover-url bk))
-
-        (print-book-repartition bk))
+        )
       (format t "There is no such book with id ~a~&" bk)))
 
 (defun make-book (&key title isbn authors details-url cover-url publisher
+                    (quantity 0)
                     date-publication price datasource
                     shelf shelf-id new-shelf-name)
   "Create a Book instance. Not yet saved on DB. XXX: my newer methods are not consistent.
@@ -517,6 +432,7 @@ searches. This method was thought the most portable.
                              :title title
                              :title-ascii (bookshops.utils::asciify title)
                              :isbn isbn
+                             :quantity quantity
                              :authors authors
                              :authors-ascii (bookshops.utils::asciify authors)
                              :publisher publisher
@@ -773,49 +689,22 @@ to join them with another filter (shelf)."
   ""
   (mito:count-dao 'book))
 
-(defgeneric quantity (obj)
-  (:documentation "Quantity of the given book, or the number of books in the given place."))
-
 (defun total-quantities ()
-  "Total number of cards in all places.
+  "Total number of cards in stock.
   Sums all quantities."
-  (let ((places (find-places)))
-    (loop for place in places
-       sum (openbookstore.models:quantity place))))
+  (unless *db*
+    (error "not connected, *db* is null."))
+  (let ((raw
+          (dbi:fetch-all
+           (dbi:execute
+            (dbi:prepare *db*
+                         ;; avoid summing all the erronesous -1.
+                         "SELECT SUM(quantity) FROM book WHERE quantity > 0")))))
+    ;; very weird form of results…
+    ;; ((:|SUM(quantity)| 0))
+    (car (cdr (car raw)))))
 
-(defmethod quantity ((book book))
-  "Sum of the quantities in all places."
-  (if (mito:object-id book)
-      (let ((place-copies (mito:select-dao 'place-copies
-                            (sxql:where (:= :book book)))))
-        (reduce #'+ (mapcar #'place-copy-quantity place-copies)))
-      ;; if book not saved in db.
-      0))
 
-(defmethod (setf quantity) (val (book book))
-  (error "Please add or remove copies from a place instead of setting the quantity directly."))
-
-(defmethod quantity ((place place))
-  "Quantity of books in this place."
-  (reduce #'+ (mapcar #'place-copy-quantity (mito:select-dao 'place-copies
-                                              (sxql:where (:= :place place))))))
-
-(defmethod quantity ((pc place-copies))
-  ;; XXX: test the change from quantity of place to place-copy-quantity
-  (place-copy-quantity pc))
-
-;; (defmethod (setf quantity) (val (pc place-copies))
-;;   (setf (quantity pc) val))
-
-(defun set-quantity (book nb)
-  "Set the quantity of this book into the default place."
-  (assert (numberp nb))
-  (add-to (default-place) book :quantity nb))
-
-(defgeneric (setf quantity) (val obj))
-
-(defmethod (setf quantity) (val (obj place-copies))
-  (error "Please use proper methods to add copies to a place, or use the accessor instead."))
 
 ;;
 ;; Authors
@@ -859,24 +748,12 @@ to join them with another filter (shelf)."
 
 (defgeneric delete-obj (obj)
   (:method (obj)
-    (let ((place-copies (mito:select-dao 'place-copies
-                          (sxql:where (:= :book obj)))))
-      (mapcar #'mito:delete-dao place-copies)
-      (mito:delete-dao obj))))
-
-(defmethod delete-obj ((place place))
-  (let ((place-copies (mito:select-dao 'place-copies
-                        (sxql:where (:= :place place)))))
-    (mapcar #'mito:delete-dao place-copies)
-    (mito:delete-dao place)))
+    (mito:delete-dao obj)))
 
 (defun delete-objects (objlist)
   (mapcar #'delete-obj objlist))
 
-;;
-;; Move from place to place
-;;
-;; use current-place, new command "inside <place>" ?
+#++ ;; deprecated, but could be used to move from and to Lists.
 (defun move (bk to &key (quantity 1) (from (current-place)))
   "Move a book from the actual place (the default one) to another one.
    If :from is specified, move from this place."
@@ -894,8 +771,8 @@ to join them with another filter (shelf)."
 ;; Some stats, observing the stock.
 ;;
 (defun negative-quantities ()
-  "Return a list of place-copies where the book's quantity is negative."
-  (mito:select-dao 'place-copies
+  "Return a list of pos where the book's quantity is negative."
+  (mito:select-dao 'book
     (sxql:where (:< :quantity 0))))
 
 ;;

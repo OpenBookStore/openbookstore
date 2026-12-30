@@ -8,6 +8,13 @@
   - mandatory columns: title, price.
   - optional: isbn
   - todo: quantity
+- the book model now has a `quantity` field (the quantity isn't stored in a `Place` anymore).
+
+### Removed
+
+- no more Places, there's only one global stock for books.
+  - clasess were transformed as point of sells.
+
 
 ## [0.3] - 2026-12-12
 

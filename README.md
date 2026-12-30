@@ -41,7 +41,6 @@ Command line interface and web UI to search for books, add them to your stock, s
     - [Seeing your stock](#seeing-your-stock)
     - [Selling books, history](#selling-books-history)
     - [History (of sells)](#history-of-sells)
-    - [Places](#places)
     - [Lending books to contacts](#lending-books-to-contacts)
     - [Stats](#stats)
     - [Settings](#settings)
@@ -277,7 +276,7 @@ A book has these fields:
 - author(s)
 - EAN13
 - public price
-- quantity in stock (false as of 2026-12-24, the quantity is in a Place)
+- quantity in stock
 - shelf
 - your review, that you can edit on the book's page with a WYSIWYG editor.
 
@@ -325,6 +324,7 @@ Once you're ready, click a payment method button to validate the transaction.
 What remains to be done:
 
 - register the sell for a client, handle three payment methods, generate a PDF bill…
+- different points of sell.
 
 
 ## History (of sells)
@@ -338,34 +338,6 @@ See all the sells of a month, click a day to see the sells of that day, see the 
 What remains to be done:
 
 - navigation, more stats (revenue by payment method), etc.
-
-
-## Places
-
-*Note: we don't encourage the use of multiple places, it only renders your stock management more difficult*
-
-When you start the program, you are in the "default place". See that
-the command prompt displays `(default place) openbookstore > `: it shows the
-current place you are in.
-
-This current place plays the role of the *origin place* for the mentioned commands below.
-
-To create a place, use
-
-- `create place` (use TAB-completion, you currently have the choice between "book" (by default) or "place")
-
-To change the current place:
-
-- `inside [place]`: print the current place we manipulate the books
-  from. With an optional argument, change to it (use TAB completion for the name of the places).
-
-To move a book to another place:
-
-- `move <book id> place [xi]`: move a book to another place. The place of origin is the one we are currently in (see `inside`). Give the quantity to move with for example "x2" at the end of the query. Example: `move 3 bedroom x2`.
-
-See the list of places:
-
-- `places`: lists the existing places with their number of books and their total cost.
 
 ## Lending books to contacts
 

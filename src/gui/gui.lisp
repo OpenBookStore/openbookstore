@@ -1,4 +1,4 @@
-(defpackage :bookshops.gui
+(defpackage :openbookstore.gui
   (:use :cl
         :nodgui)
   (:import-from :openbookstore

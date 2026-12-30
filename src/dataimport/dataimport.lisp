@@ -38,7 +38,7 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
                                    ;; we can enforce it with :package "dataimport"
                                    ;; or use keywords:
                                    :column-keys-or-function #'dfio:string-to-keyword)
-                                   ))))
+                                   )))
 
 ;; TODO: quantity
 ;; (defparameter *required-keys* '(:title :price :quantity))

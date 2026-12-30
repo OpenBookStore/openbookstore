@@ -180,7 +180,8 @@
       (init)
 
       (setf replic:*prompt* (cl-ansi-text:green "openbookstore > "))
-      (setf replic:*prompt-prefix* (format nil "(~a) " (name (default-place))))
+      ;; keep idea of prompt prefix for lists, reception and other menus. <2026-12-30>
+      ;; (setf replic:*prompt-prefix* (format nil "(~a) " (name (default-place))))
 
       ;; create commands from the exported functions and variables.
       (replic.completion:functions-to-commands :replic.base)

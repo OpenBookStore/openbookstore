@@ -26,6 +26,7 @@
                                (random-string 8)
                                "/"))
           (connection *db*))
+     (declare (ignorable connection))
      (unwind-protect
           (uiop:with-temporary-file (:pathname name :prefix prefix)
             (let* ((*db-name* name))

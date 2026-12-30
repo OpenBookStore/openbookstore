@@ -86,29 +86,6 @@
                     </tr>
 
 
-                    <!-- Show places only if there is more than the default place
-                         (preferably unused feature) -->
-
-                    {% if places-copies.length != 1 %}
-                    <tr>
-                      <td></td>
-                      <td>
-                        <table id="place-copies-table" class="table">
-                          {% for place-copy in places-copies %}
-                          <tr id="place-copy{{ place-copy.id }}">
-                            <td>
-                              {{ place-copy | name }}
-                            </td>
-                            <td>
-                              {{ place-copy | quantity }}
-                            </td>
-                          </tr>
-                          {% endfor %}
-                        </table>
-                      </td>
-                    </tr>
-                    {% endif %}
-
                     <tr>
                       <td>
                         <!-- <a href="/search?rayon={{ card.shelf.id }}"> -->
@@ -174,41 +151,6 @@
 
                   </tbody>
                 </table>
-
-                {% block subinfo %}
-                <!-- TODO this is a bodge around no in boolean operator for if in djula -->
-                {% for role in current-user-roles %}
-                {% ifequal role "editor" %}
-                <div id="stock-management" >
-                    <!-- TODO possibly use horizontal form addons from bulma instead -->
-                    <form action="/card/add-stock/" method="POST" >
-                        <input name="q" type="hidden" value="{{ q }}" />
-                        <input name="referer-route" type="hidden" value="{{ referer-route }}">
-                        <input name="isbn" type="hidden" value="{{ card.isbn }}"/>
-                        <div class="field" >
-                          <label class="label">
-                            {_ "Place" _}
-                          </label>
-                            <select name="place-id" class="select" >
-                                {% for place in places %}
-                                <option value="{{ place.id }}">{{ place.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="field">
-                            <label class="label"> {_ "Quantity" _} </label>
-                            <input name="quantity" type="text" id="quantity-input" value="0"/>
-                        </div>
-                        <div class="field is-grouped" >
-                          <button action="submit" class="button is-link" >
-                            {_ "Add" _}
-                          </button>
-                        </div>
-                    </form>
-                </div>
-                {% endifequal %}
-                {% endfor %}
-                {% endblock subinfo %}
 
             </div>
 
