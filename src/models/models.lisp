@@ -29,7 +29,7 @@ searches. This method was thought the most portable.
 
 (defparameter *db-name* nil)
 
-(defparameter *db* nil
+(defvar *db* nil
   "DB connection object, returned by (connect).")
 
 (defvar *current-place* nil
