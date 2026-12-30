@@ -773,7 +773,7 @@ Slime reminders:
     (when tmpfile
       (log:info "Let's import…")
       (multiple-value-bind (res msgs)
-          (dataimport::import-csv tmpfile)
+          (uiop:symbol-call  :dataimport :import-csv tmpfile)
         (setf status res
               messages msgs)))
 

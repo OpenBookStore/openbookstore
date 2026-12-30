@@ -207,7 +207,8 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
                                     ;; ":isbn" "987000000001"
                                     ;; ":price" 1990)
 
-(defun sql-import (df &key available-keys (dbname (dbd.sqlite3::connection-database-name openbookstore.models::*db*)))
+;; (defun sql-import (df &key available-keys (dbname (dbd.sqlite3::connection-database-name openbookstore.models::*db*)))
+(defun sql-import (df &key available-keys (dbname :circular-dependency))
   "Open this DB and do SQL INSERTs in a transaction."
   (sqlite:with-open-database (db dbname)
     (sqlite:with-transaction db
