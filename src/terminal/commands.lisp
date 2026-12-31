@@ -199,7 +199,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
           page
           (total-pages (length seq)))
   (mapcar (lambda (it)
-            (models:print-obj it))
+            (models:print-book it))
           *last-page*))
 
 (defun stock (&optional title-kw &rest rest)
@@ -296,12 +296,14 @@ By default, add to the stock. If an optional list name is given, add it to the l
     (setf price (%readline :prompt "Price ? [0]"))
     (if (str:blank? price)
         (setf price 0)
-        (setf price (parse-integer price)))
+        (setf price
+              ;; save as integer.
+              (round (* 100 (serapeum:parse-float price :junk-allowed t)))))
     ;; Quantity in stock.
     (setf quantity (%readline :prompt "Quantity ? [0]"))
     (if (str:blank? quantity)
         (setf quantity 0)
-        (setf quantity (parse-integer quantity)))
+        (setf quantity (parse-integer quantity :junk-allowed t)))
     ;; Shelf (from existing).
     ;; Is it possible to have readline autocomplete our shelf names here?
     ;; Yes :)
@@ -321,7 +323,7 @@ By default, add to the stock. If an optional list name is given, add it to the l
     (models:save-book bk)
     ;; set this for completion of ids of other commands.
     (setf *last-page* (list bk))
-    (models:print-obj bk)))
+    (models:print-book bk)))
 
 (replic.completion:add-completion "create" '("book"))
 

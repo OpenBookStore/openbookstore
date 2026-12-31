@@ -179,9 +179,6 @@ searches. This method was thought the most portable.
     ;; nothing (for erronous print-objects to work).
     ))
 
-(defmethod title ((book book))
-  (slot-value book 'title))
-
 (defmethod (setf title) :after (val (book book))
   "After setting a book's title, set also its title ASCII representation (used for searches)."
   ;; note: obviously these setf methods are not called if we use slot-value directly.
@@ -200,20 +197,16 @@ searches. This method was thought the most portable.
   (setf (publisher-ascii book)
         (openbookstore.utils::asciify (slot-value book 'publisher))))
 
-(defgeneric price (obj)
-  (:documentation "Return the price of the current object. Return 0 if nil."))
-
-(defmethod price ((book book))
-  (cond
-    ((null (slot-value book 'price))
-     ;; should not happen now with the initform to 0.
-     0)
-    (t (slot-value book 'price))))
-
-(defmethod (setf price) (price (book book))
-  "Set the price of this book."
-  ;; TODO: do something to transform float to int x 100 ?
-  (setf (slot-value book 'price) price))
+(defmethod price-as-float ((bk book))
+  "The price is an integer, here return a float."
+  (typecase (price bk)
+    (integer
+     (/ (price bk) 100.0))
+    (string
+     (log:debug "The price of book id ~a is a string: ~s" (mito:object-id bk) (price bk))
+     (price bk))
+    (t
+     (error "we can't compute a price for book id ~a when data ~s is of type ~a" (mito:object-id bk) (price bk) (type-of (price bk))))))
 
 (defmethod print-object ((book book) stream)
   (print-unreadable-object (book stream :type t :identity t)
@@ -229,7 +222,7 @@ searches. This method was thought the most portable.
                       i
                       (blue (title it))
                       (authors it)
-                      (price it)
+                      (price-as-float it)
                       (print-quantity-red-green (quantity it)))
               (format t "~t ed: ~a, ~a~&"
                       (publisher it)
@@ -237,6 +230,9 @@ searches. This method was thought the most portable.
               (decf i))
             (reverse results))))
 
+;;;
+;;; Points of sell.
+;;;
 (defclass pos ()
   ((name
     :initarg :name
@@ -384,11 +380,8 @@ searches. This method was thought the most portable.
           (cl-ansi-text:blue (str:shorten 30 (title book)))
           (str:shorten 20 (or (authors book) ""))
           (str:shorten 20 (or (name (shelf book)) ""))
-          (str:shorten 8  (format nil "~$" (price book)))
+          (str:shorten 8  (format nil "~$" (price-as-float book)))
           (print-quantity-red-green (quantity book))))
-
-(defmethod print-obj ((obj book) &optional (stream t))
-  (print-book obj stream))
 
 (defun print-book-details (bk)
   (cond
