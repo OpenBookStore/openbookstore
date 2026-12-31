@@ -5,9 +5,8 @@
 ### Added
 
 - import books from a CSV file.
-  - mandatory columns: title, price.
-  - optional: isbn
-  - todo: quantity
+  - mandatory columns: title, price, quantity.
+  - optional: isbn, publisher, authors.
 - the book model now has a `quantity` field (the quantity isn't stored in a `Place` anymore).
 
 ### Removed

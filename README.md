@@ -263,9 +263,11 @@ From the web UI, see the dropdown button Database -> Import.
 
 > This feature is a work in progress.
 
-Choose a file to import. These columns must be present: `title`, `price`. `isbn` is optional.
+Choose a file to import. We read the following columns:
 
-> The `quantity` isn't imported yet as of 2026-12-24.
+- `title`, `price` and `quantity` are mandatory.
+- `isbn` is important but optional.
+- `authors`, `publisher` are optional.
 
 
 ## What's in a book?
@@ -277,6 +279,9 @@ A book has these fields:
 - EAN13
 - public price
 - quantity in stock
+- publisher
+- date-publication
+- cover-url
 - shelf
 - your review, that you can edit on the book's page with a WYSIWYG editor.
 

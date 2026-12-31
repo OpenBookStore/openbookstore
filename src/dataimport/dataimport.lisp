@@ -5,12 +5,11 @@
 
 - from CSV
 
-Columns: title, price, isbn.
+Columns: title, price, isbn, quantity, authors, publisher.
 
-ongoing: ensure title_ascii is populated.
+TODO: don't create new rows with existing ISBNs, update.
 
-TODO: quantity column. It's currently in the Place table, normalize this to the Book table.
-
+TODO: shelf, distributor.
 "))
 
 #++
@@ -40,13 +39,14 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
                                    :column-keys-or-function #'dfio:string-to-keyword)
                                    )))
 
-;; TODO: quantity
-;; (defparameter *required-keys* '(:title :price :quantity))
-(defparameter *required-keys* '(:title :price))
+(defparameter *required-keys* '(:title :price :quantity))
 
 (defparameter *second-important-keys* '(:isbn))
 
-(defparameter *other-accepted-keys* '(authors publisher distributor shelf))
+(defparameter *other-accepted-keys* '(:authors :publisher
+                                      ;; :distributor
+                                      ;;:shelf
+                                      ))
 
 (defparameter *test-keys* '(foo bar discount))
 
@@ -177,7 +177,7 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
 
         (return-from import-csv (values nil messages))))
 
-    ;; Other nice-to-have columns.
+    ;; Other important columns (ISBN).
     (multiple-value-bind (status available missing)
         (check-keys data *second-important-keys*)
       (declare (ignore status))
@@ -187,6 +187,15 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
         (push (format nil "The following columns were not found in the CSV file and are important to have (but not mandatory): ~s~&" missing)
               messages)
         ))
+
+    ;; Other nice to have (authors etc).
+    (multiple-value-bind (status available missing)
+        (check-keys data *other-accepted-keys*)
+      (declare (ignore status missing))
+      (when available
+        (setf available-keys (append available-keys available)))
+      ;; don't warn the user for those missing keys.
+      )
 
     ;; Import!
     (format t "Importing data…~&")
@@ -218,31 +227,35 @@ TODO: quantity column. It's currently in the Place table, normalize this to the 
             do (loop for key in available-keys
                      for val = (lisp-stat:select df i key)
                      if (equal key :price)
-                       do (print (setf (gethash :price row/obj)
-                                       (parse-price-to-int val)))
+                       do (setf (gethash :price row/obj)
+                                (parse-price-to-int val))
                      else
-                       do (print (setf (gethash key row/obj) val)))
+                       do (setf (gethash key row/obj) val))
 
-               (log:debug "inserting: " row/obj)
 
                ;; (sqlite:execute-non-query/named db "insert into book (title, title-ascii, isbn, price, quantity, authors, authors-ascii)
                ;; values (:title, :title-ascii, :isbn, :price, :quantity, :authors, :authors-ascii)"
 
                (when (gethash :title row/obj)
-                 (sqlite:execute-non-query/named db "insert into book (title, title_ascii, isbn, price)
-    values (:title, :title_ascii, :isbn, :price)"
+                 (log:info "inserting: ~s~&" (serapeum:pretty-print-hash-table row/obj))
+
+                 (sqlite:execute-non-query/named db "insert into book
+  (title, title_ascii, isbn, price, quantity, authors, authors_ascii,
+    publisher)
+  values
+  (:title, :title_ascii, :isbn, :price, :quantity, :authors, :authors_ascii,
+    :publisher)"
                                                  ":title" (gethash :title row/obj)
                                                  ":title_ascii" (openbookstore.utils:asciify
                                                                  (gethash :title row/obj))
                                                  ":isbn" (gethash :isbn row/obj)
                                                  ":price" (gethash :price row/obj)
+                                                 ":quantity" (gethash :quantity row/obj)
 
-                                                 ;; quantity: currently in a Place table,
-                                                 ;; we must normalize this.
-                                                 ;; ":quantity" (gethash :quantity row/obj)
-
-                                                 ;; ":authors" (gethash 'authors row/obj)
-                                                 ;; ":authors-ascii" (openbookstore.utils:asciify (gethash 'authors row/obj))
+                                                 ":authors" (gethash :authors row/obj)
+                                                 ":authors_ascii" (openbookstore.utils:asciify
+                                                                   (gethash :authors row/obj))
+                                                 ":publisher" (gethash :publisher row/obj)
                                                  ))
             ))))
 
